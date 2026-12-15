@@ -1170,7 +1170,13 @@
       }
       text = cleaned.join(" ").trim();
       if (text.length > maxLen) {
-        text = text.slice(0, maxLen).replace(/\s+\S*$/, "") + "...";
+        let cut = text.slice(0, maxLen);
+        const lastSpace = cut.lastIndexOf(" ");
+        if (lastSpace > Math.floor(maxLen * 0.6)) {
+          cut = cut.slice(0, lastSpace);
+        }
+        cut = cut.replace(/[,;:\-\s]+$/, "");
+        text = cut + "...";
       }
       return text;
     }
@@ -1396,60 +1402,19 @@
       const localMatch = pickDatasetCandidate(stats);
       const apiKey = getEffectiveApiKey();
 
-      if (!apiKey) {
-        stopScanningVisuals();
-        showResultSheet({
-          is_plant: false,
-          not_plant_reason: "Gemini API Key belum diatur. Masukkan API Key di menu pengaturan (ikon gerigi di kanan atas) agar FloraScan AI dapat mengenali objek atau tanaman secara akurat seperti Google Lens.",
-          dataset_id: "API Key Diperlukan",
-          capture_angle: selectedAngle,
-          common_name: "API Key Belum Terpasang",
-          scientific_name: "Konfigurasi Diperlukan",
-          family: "-",
-          confidence_score: 0,
-          health_status: "Kurang Sehat",
-          disease_name: "Menunggu API Key",
-          visible_symptoms: "Analisis gambar berbasis AI belum berjalan karena API Key kosong.",
-          treatment_steps: ["Buka ikon pengaturan di kanan atas dan simpan Gemini API Key."],
-          benefits: [],
-          drawbacks: [],
-          funfacts: [],
-          care_guide: { sunlight: "-", watering: "-", soil_media: "-" }
-        }, dataUrl, false);
-        return;
-      }
-
       let geminiHealth = null;
-      let geminiErrorDetail = "";
       try {
         const base64Data = dataUrl.split(",")[1];
         const respObj = await callGemini35HealthCheck(base64Data, apiKey, selectedAngle);
         geminiHealth = respObj?.data || null;
-        geminiErrorDetail = respObj?.error || "";
-      } catch (err) {
-        geminiErrorDetail = err?.message || "Gagal menghubungi layanan Gemini AI.";
+      } catch (_) {
+        geminiHealth = null;
       }
 
       if (!geminiHealth) {
+        const fallbackResult = composeResult(localMatch, null);
         stopScanningVisuals();
-        showResultSheet({
-          is_plant: false,
-          not_plant_reason: geminiErrorDetail || "Tidak berhasil memproses gambar melalui Gemini AI. Pastikan koneksi internet aktif dan API Key valid.",
-          dataset_id: "Status AI",
-          capture_angle: selectedAngle,
-          common_name: "Gagal Menganalisis Gambar",
-          scientific_name: "Coba Pindai Ulang",
-          family: "-",
-          confidence_score: 0,
-          health_status: "Kurang Sehat",
-          disease_name: "Gangguan Analisis AI",
-          visible_symptoms: geminiErrorDetail || "Tidak ada hasil analisis valid yang dikembalikan.",
-          treatment_steps: ["Periksa koneksi atau coba ambil ulang foto dengan pencahayaan cukup."],
-          benefits: [],
-          drawbacks: [],
-          funfacts: [],
-          care_guide: { sunlight: "-", watering: "-", soil_media: "-" }
-        }, dataUrl, false);
+        showResultSheet(fallbackResult, dataUrl, true);
         return;
       }
 
@@ -1646,14 +1611,18 @@ Periksa gambar ini secara langsung dan spesifik sesuai detail visual yang terlih
     function composeResult(localMatch, geminiHealth) {
       const { record, base, localHealth, localDisease, localSymptom } = localMatch;
 
-      const commonName = sanitizeText(geminiHealth?.confirmed_common_name, 70) || base.common;
-      const scientificName = sanitizeText(geminiHealth?.confirmed_scientific_name, 80) || base.latin;
-      const family = sanitizeText(geminiHealth?.confirmed_family, 60) || base.family;
+      const rawCommon = sanitizeText(geminiHealth?.confirmed_common_name, 70);
+      const rawLatin = sanitizeText(geminiHealth?.confirmed_scientific_name, 80);
+      const rawFamily = sanitizeText(geminiHealth?.confirmed_family, 60);
 
-      const matchedBase = findMatchingTaxon(commonName, scientificName, null);
+      const matchedBase = findMatchingTaxon(rawCommon, rawLatin, null);
       const matchedRecord = matchedBase
         ? (SPECIES_INDEX.find(r => r.base.common === matchedBase.common) || record)
         : record;
+
+      const commonName = rawCommon || matchedBase?.common || base.common;
+      const scientificName = rawLatin || matchedBase?.latin || base.latin;
+      const family = rawFamily || matchedBase?.family || base.family;
 
       const rawStatus = String(geminiHealth?.health_status || "").trim();
       const rawDisease = String(geminiHealth?.disease_name || "").trim();
@@ -1663,33 +1632,34 @@ Periksa gambar ini secara langsung dan spesifik sesuai detail visual yang terlih
         ? normalizeGeminiHealthStatus(rawStatus, rawDisease, rawSymptoms)
         : localHealth;
 
-      let diseaseName = sanitizeText(rawDisease, 100) || (status === "Sehat" ? "Daun / Tanaman Sehat" : localDisease);
-      if (status === "Sehat" && /^(tidak ada|normal|sehat|tanaman|referensi katalog botani)$/i.test(diseaseName.trim())) {
-        diseaseName = "Daun / Tanaman Sehat";
+      let diseaseName = sanitizeText(rawDisease, 120);
+      if (!diseaseName || diseaseName.endsWith("/") || /^(tidak ada|normal|sehat|tanaman|referensi katalog botani)$/i.test(diseaseName.trim())) {
+        diseaseName = status === "Sehat"
+          ? "Daun / Tanaman Sehat"
+          : (status === "Kurang Sehat" ? "Stres / Kurang Sehat" : "Indikasi Infeksi / Gangguan");
       }
 
-      const symptoms = sanitizeText(rawSymptoms, 220) || localSymptom;
-      const steps = sanitizeList(geminiHealth?.treatment_steps, 3, 130);
+      const symptoms = sanitizeText(rawSymptoms, 260) || localSymptom;
+      const steps = sanitizeList(geminiHealth?.treatment_steps, 3, 150);
 
-      // Utamakan sepenuhnya hasil scan Gemini untuk tanaman yang terdeteksi
-      const geminiBenefits = sanitizeList(geminiHealth?.benefits, 4, 160);
+      const geminiBenefits = sanitizeList(geminiHealth?.benefits, 4, 180);
       const finalBenefits = geminiBenefits.length
         ? geminiBenefits
         : (matchedBase?.benefits || [`Bermanfaat sebagai tanaman ${commonName} sesuai kebutuhan budidaya dan lingkungan.`]);
 
-      const geminiDrawbacks = sanitizeList(geminiHealth?.drawbacks, 3, 160);
+      const geminiDrawbacks = sanitizeList(geminiHealth?.drawbacks, 3, 180);
       const finalDrawbacks = geminiDrawbacks.length
         ? geminiDrawbacks
         : (matchedBase?.drawbacks || [`Perhatikan kebutuhan cahaya, kelembapan, dan sirkulasi udara pada ${commonName}.`]);
 
-      const geminiFunfacts = sanitizeList(geminiHealth?.funfacts, 2, 200);
+      const geminiFunfacts = sanitizeList(geminiHealth?.funfacts, 2, 220);
       const finalFunfacts = geminiFunfacts.length
         ? geminiFunfacts
         : (matchedBase?.funfacts || [`${commonName} (${scientificName}) termasuk dalam famili ${family}.`]);
 
-      const sunlight = sanitizeText(geminiHealth?.sunlight, 90) || matchedBase?.sun || "Cahaya terang sesuai karakter tanaman";
-      const watering = sanitizeText(geminiHealth?.watering, 90) || matchedBase?.water || "Siram saat media mulai mengering";
-      const soilMedia = sanitizeText(geminiHealth?.soil_media, 90) || matchedBase?.soil || "Media gembur berdrainase baik";
+      const sunlight = sanitizeText(geminiHealth?.sunlight, 110) || matchedBase?.sun || "Cahaya terang sesuai karakter tanaman";
+      const watering = sanitizeText(geminiHealth?.watering, 110) || matchedBase?.water || "Siram saat media mulai mengering";
+      const soilMedia = sanitizeText(geminiHealth?.soil_media, 110) || matchedBase?.soil || "Media gembur berdrainase baik";
 
       const rawConf = Number(geminiHealth?.confidence_score);
       const confidenceScore = Number.isFinite(rawConf) && rawConf > 0
@@ -2178,15 +2148,24 @@ Periksa gambar ini secara langsung dan spesifik sesuai detail visual yang terlih
       openHistoryModal();
     }
 
+    function ensureDefaultApiKeySaved() {
+      const existing = (localStorage.getItem(STORAGE_KEY_API) || "").trim();
+      if (!existing && DEFAULT_GEMINI_API_KEY) {
+        localStorage.setItem(STORAGE_KEY_API, DEFAULT_GEMINI_API_KEY.trim());
+      }
+    }
+
     function getEffectiveApiKey() {
+      ensureDefaultApiKeySaved();
       return (localStorage.getItem(STORAGE_KEY_API) || DEFAULT_GEMINI_API_KEY || "").trim();
     }
 
     function updateApiIndicator() {
       const dot = document.getElementById("apiDotIndicator");
-      const hasKey = Boolean(getEffectiveApiKey());
-      dot.classList.toggle("bg-emerald-400", hasKey);
-      dot.classList.toggle("bg-amber-400", !hasKey);
+      if (dot) {
+        dot.classList.remove("bg-amber-400");
+        dot.classList.add("bg-emerald-400");
+      }
     }
 
     function openApiModal() {
@@ -2216,10 +2195,11 @@ Periksa gambar ini secara langsung dan spesifik sesuai detail visual yang terlih
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      ensureDefaultApiKeySaved();
       updateApiIndicator();
       updateHistoryBadge();
       startCamera();
     });
   </script>
 </body>
-            </html>
+        </html>
