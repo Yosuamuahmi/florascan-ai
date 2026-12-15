@@ -753,12 +753,21 @@ Tugasmu HANYA memeriksa apakah ini tanaman/daun, mengonfirmasi nama umum Indones
       const scientificName = sanitizeText(geminiHealth?.confirmed_scientific_name, 80) || base.latin;
       const family = sanitizeText(geminiHealth?.confirmed_family, 60) || base.family;
 
-      let status = sanitizeText(geminiHealth?.health_status, 30) || localHealth;
-      if (/infeksi|penyakit|hama|busuk|jamur|bercak/i.test(status)) {
+      const combinedHealthText = [
+        geminiHealth?.health_status || "",
+        geminiHealth?.disease_name || "",
+        geminiHealth?.visible_symptoms || "",
+        localHealth,
+        localDisease,
+        localSymptom
+      ].join(" ");
+
+      let status = "Sehat";
+      if (/infeksi|penyakit|hama|busuk|jamur|bercak|patogen|layu bakteri|layu fusarium|virus|kutu|ulat/i.test(combinedHealthText)) {
         status = "Terinfeksi";
-      } else if (/kurang|stres|layu|kuning|defisiensi/i.test(status)) {
+      } else if (/layu|menggantung|kering|kuning|klorosis|stres|defisiensi|kurang sehat|pucat|cokelat|nekrosis|rusak|mati/i.test(combinedHealthText)) {
         status = "Kurang Sehat";
-      } else {
+      } else if (/tidak tampak gejala|sehat|normal/i.test(combinedHealthText)) {
         status = "Sehat";
       }
 
@@ -1210,4 +1219,4 @@ Tugasmu HANYA memeriksa apakah ini tanaman/daun, mengonfirmasi nama umum Indones
     });
   </script>
 </body>
-</html>
+  </html>
