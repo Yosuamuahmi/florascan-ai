@@ -300,7 +300,7 @@
   </div>
 
   <script>
-    const DEFAULT_GEMINI_API_KEY = "";
+    const DEFAULT_GEMINI_API_KEY = "AQ.Ab8RN6Ioh7RtvZmjFF4xvzWP_Qs47BnrIa-qvt3FRfeWkjD4RQ";
     const STORAGE_KEY_API = "florascan_gemini_api_key";
     const STORAGE_KEY_HISTORY = "florascan_scan_history_v3";
 
@@ -1499,7 +1499,11 @@ Periksa gambar ini secara langsung dan spesifik sesuai detail visual yang terlih
    - "Kurang Sehat": terlihat layu, daun/kelopak menggantung/lemas/mengering, klorosis/menguning tidak normal, atau stres kekurangan air/nutrisi (JANGAN pilih "Kurang Sehat" jika bagian tanaman segar/normal).
    - "Sehat": bagian tanaman tampak segar, warna normal sesuai jenisnya, dan tidak ada tanda layu maupun penyakit.
 4. Berikan nilai "confidence_score" (angka 55 sampai 99) yang realistis sesuai kejelasan & ketajaman foto.
-5. Isi "disease_name" (atau "Daun / Tanaman Sehat" bila Sehat), "visible_symptoms" (jelaskan ciri visual spesifik di foto ini), 3-4 "benefits" spesifik, 2 "drawbacks", dan 2 "funfacts".`;
+5. Isi "disease_name" (atau "Daun / Tanaman Sehat" bila Sehat), "visible_symptoms" (jelaskan ciri visual spesifik di foto ini), "treatment_steps" (1-3 langkah praktis sesuai kondisi tanaman yang terdeteksi), serta informasi KHUSUS untuk tanaman yang terdeteksi di foto ini:
+   - "benefits": 3-4 manfaat/kegunaan nyata yang spesifik untuk tanaman yang teridentifikasi di foto ini.
+   - "drawbacks": 2 kekurangan/hal yang perlu diperhatikan yang spesifik untuk tanaman yang teridentifikasi di foto ini.
+   - "funfacts": 2 fakta unik botani yang spesifik untuk tanaman yang teridentifikasi di foto ini.
+   - "sunlight", "watering", dan "soil_media": panduan perawatan singkat khusus untuk tanaman yang teridentifikasi di foto ini.`;
 
       const schema = {
         type: "OBJECT",
@@ -1515,9 +1519,12 @@ Periksa gambar ini secara langsung dan spesifik sesuai detail visual yang terlih
           treatment_steps: { type: "ARRAY", items: { type: "STRING" } },
           benefits: { type: "ARRAY", items: { type: "STRING" } },
           drawbacks: { type: "ARRAY", items: { type: "STRING" } },
-          funfacts: { type: "ARRAY", items: { type: "STRING" } }
+          funfacts: { type: "ARRAY", items: { type: "STRING" } },
+          sunlight: { type: "STRING" },
+          watering: { type: "STRING" },
+          soil_media: { type: "STRING" }
         },
-        required: ["is_plant", "confidence_score", "confirmed_common_name", "health_status", "disease_name", "visible_symptoms"]
+        required: ["is_plant", "confidence_score", "confirmed_common_name", "health_status", "disease_name", "visible_symptoms", "benefits", "drawbacks", "funfacts"]
       };
 
       const models = ["gemini-3.5-flash-lite", "gemini-2.5-flash"];
@@ -1620,6 +1627,22 @@ Periksa gambar ini secara langsung dan spesifik sesuai detail visual yang terlih
       return fallbackBase;
     }
 
+    function normalizeGeminiHealthStatus(rawStatus, rawDisease, rawSymptoms) {
+      const s = String(rawStatus || "").trim().toLowerCase();
+      if (s === "terinfeksi" || s.includes("terinfeksi") || s.includes("infected")) return "Terinfeksi";
+      if (s === "kurang sehat" || s.includes("kurang sehat") || s.includes("unhealthy") || s.includes("layu") || s.includes("stres")) return "Kurang Sehat";
+      if (s === "sehat" || s.includes("sehat") || s.includes("healthy")) return "Sehat";
+
+      const combined = `${rawDisease || ""} ${rawSymptoms || ""}`.toLowerCase();
+      if (/\b(busuk|jamur|bercak nekrosis|antraknosa|hawar|karat daun|embun tepung|virus|bakteri|hama berat|terinfeksi)\b/.test(combined)) {
+        return "Terinfeksi";
+      }
+      if (/\b(layu|menggantung|lemas|mengering|klorosis|stres|defisiensi|kurang air|kurang nutrisi)\b/.test(combined)) {
+        return "Kurang Sehat";
+      }
+      return "Sehat";
+    }
+
     function composeResult(localMatch, geminiHealth) {
       const { record, base, localHealth, localDisease, localSymptom } = localMatch;
 
@@ -1627,85 +1650,46 @@ Periksa gambar ini secara langsung dan spesifik sesuai detail visual yang terlih
       const scientificName = sanitizeText(geminiHealth?.confirmed_scientific_name, 80) || base.latin;
       const family = sanitizeText(geminiHealth?.confirmed_family, 60) || base.family;
 
-      const matchedBase = findMatchingTaxon(commonName, scientificName, base);
-      const matchedRecord = SPECIES_INDEX.find(r => r.base.common === matchedBase.common) || record;
+      const matchedBase = findMatchingTaxon(commonName, scientificName, null);
+      const matchedRecord = matchedBase
+        ? (SPECIES_INDEX.find(r => r.base.common === matchedBase.common) || record)
+        : record;
 
       const rawStatus = String(geminiHealth?.health_status || "").trim();
       const rawDisease = String(geminiHealth?.disease_name || "").trim();
       const rawSymptoms = String(geminiHealth?.visible_symptoms || "").trim();
-      const rawSteps = Array.isArray(geminiHealth?.treatment_steps) ? geminiHealth.treatment_steps.join(" ") : "";
 
-      const hasGemini = Boolean(geminiHealth && (rawStatus || rawDisease || rawSymptoms || rawSteps));
-      const diagText = hasGemini
-        ? [rawStatus, rawDisease, rawSymptoms].join(" ")
-        : [localHealth, localDisease, localSymptom].join(" ");
-
-      const sanitizedDiag = diagText
-        .replace(/\b(tanpa|tidak ada|tidak tampak|bebas dari)\s+(tanda\s+)?(kerusakan|infeksi|penyakit|gejala|jamur|busuk|hama|layu|klorosis|menguning)(\s+(atau|maupun)\s+(infeksi|penyakit|kerusakan|jamur|layu|klorosis|menguning))*/gi, " ")
-        .trim();
-
-      const normStatus = rawStatus.toLowerCase();
-
-      const severeDiseaseRegex = /\b(terinfeksi|penyakit parah|infeksi|busuk|jamur|bercak|patogen|layu bakteri|layu fusarium|virus|hama|kutu|ulat|tungau|karat|embun tepung|antraknosa|hawar|bakteri|nekrosis|keriting daun)\b/i;
-      const wiltStressRegex = /\b(kurang sehat|layu|layu bunga|layu daun|menggantung|lemas|kering|mengering|kuning|menguning|klorosis|stres|defisiensi|kurang nutrisi|kurang air|pucat|kecokelatan|gosong)\b/i;
-
-      const explicitHealthyText = /\b(sehat|segar|normal|tanpa tanda kerusakan|tidak ada tanda kerusakan|tidak layu|tidak terinfeksi)\b/i.test(`${rawSymptoms} ${rawDisease}`);
-
-      let status = "Sehat";
-      if (normStatus === "terinfeksi" || severeDiseaseRegex.test(sanitizedDiag)) {
-        status = "Terinfeksi";
-      } else if (normStatus === "kurang sehat" || wiltStressRegex.test(sanitizedDiag)) {
-        status = explicitHealthyText && !wiltStressRegex.test(`${rawSymptoms} ${rawDisease}`) ? "Sehat" : "Kurang Sehat";
-      } else if (normStatus === "sehat") {
-        status = "Sehat";
-      } else if (!hasGemini) {
-        status = localHealth;
-      }
+      const status = geminiHealth
+        ? normalizeGeminiHealthStatus(rawStatus, rawDisease, rawSymptoms)
+        : localHealth;
 
       let diseaseName = sanitizeText(rawDisease, 100) || (status === "Sehat" ? "Daun / Tanaman Sehat" : localDisease);
-      if (status === "Sehat") {
-        if (/^(tidak ada|normal|sehat|tanaman|referensi katalog botani)$/i.test(diseaseName.trim())) {
-          diseaseName = "Daun / Tanaman Sehat";
-        }
-      } else {
-        diseaseName = diseaseName.replace(/\b(sehat|normal|tidak tampak gejala|tidak ada|tanaman)\b/gi, "").replace(/\s{2,}/g, " ").trim();
-        if (!diseaseName) {
-          diseaseName = status === "Terinfeksi" ? "Penyakit / Infeksi Parah" : "Terdeteksi Layu / Stres";
-        }
+      if (status === "Sehat" && /^(tidak ada|normal|sehat|tanaman|referensi katalog botani)$/i.test(diseaseName.trim())) {
+        diseaseName = "Daun / Tanaman Sehat";
       }
 
-      const symptoms = sanitizeText(rawSymptoms, 200) || localSymptom;
-      const steps = sanitizeList(geminiHealth?.treatment_steps, 3, 120);
+      const symptoms = sanitizeText(rawSymptoms, 220) || localSymptom;
+      const steps = sanitizeList(geminiHealth?.treatment_steps, 3, 130);
 
-      const geminiBenefits = sanitizeList(geminiHealth?.benefits, 4, 150);
-      const fallbackBenefits = matchedBase.benefits || [];
-      const mergedBenefits = [...geminiBenefits];
-      for (const fb of fallbackBenefits) {
-        if (!mergedBenefits.some(existing => existing.toLowerCase() === fb.toLowerCase())) {
-          mergedBenefits.push(fb);
-        }
-        if (mergedBenefits.length >= 4) break;
-      }
+      // Utamakan sepenuhnya hasil scan Gemini untuk tanaman yang terdeteksi
+      const geminiBenefits = sanitizeList(geminiHealth?.benefits, 4, 160);
+      const finalBenefits = geminiBenefits.length
+        ? geminiBenefits
+        : (matchedBase?.benefits || [`Bermanfaat sebagai tanaman ${commonName} sesuai kebutuhan budidaya dan lingkungan.`]);
 
-      const geminiDrawbacks = sanitizeList(geminiHealth?.drawbacks, 3, 150);
-      const fallbackDrawbacks = matchedBase.drawbacks || [];
-      const mergedDrawbacks = [...geminiDrawbacks];
-      for (const fd of fallbackDrawbacks) {
-        if (!mergedDrawbacks.some(existing => existing.toLowerCase() === fd.toLowerCase())) {
-          mergedDrawbacks.push(fd);
-        }
-        if (mergedDrawbacks.length >= 2) break;
-      }
+      const geminiDrawbacks = sanitizeList(geminiHealth?.drawbacks, 3, 160);
+      const finalDrawbacks = geminiDrawbacks.length
+        ? geminiDrawbacks
+        : (matchedBase?.drawbacks || [`Perhatikan kebutuhan cahaya, kelembapan, dan sirkulasi udara pada ${commonName}.`]);
 
-      const geminiFunfacts = sanitizeList(geminiHealth?.funfacts, 2, 195);
-      const fallbackFunfacts = matchedBase.funfacts || [];
-      const mergedFunfacts = [...geminiFunfacts];
-      for (const ff of fallbackFunfacts) {
-        if (!mergedFunfacts.some(existing => existing.toLowerCase() === ff.toLowerCase())) {
-          mergedFunfacts.push(ff);
-        }
-        if (mergedFunfacts.length >= 2) break;
-      }
+      const geminiFunfacts = sanitizeList(geminiHealth?.funfacts, 2, 200);
+      const finalFunfacts = geminiFunfacts.length
+        ? geminiFunfacts
+        : (matchedBase?.funfacts || [`${commonName} (${scientificName}) termasuk dalam famili ${family}.`]);
+
+      const sunlight = sanitizeText(geminiHealth?.sunlight, 90) || matchedBase?.sun || "Cahaya terang sesuai karakter tanaman";
+      const watering = sanitizeText(geminiHealth?.watering, 90) || matchedBase?.water || "Siram saat media mulai mengering";
+      const soilMedia = sanitizeText(geminiHealth?.soil_media, 90) || matchedBase?.soil || "Media gembur berdrainase baik";
 
       const rawConf = Number(geminiHealth?.confidence_score);
       const confidenceScore = Number.isFinite(rawConf) && rawConf > 0
@@ -1725,18 +1709,18 @@ Periksa gambar ini secara langsung dan spesifik sesuai detail visual yang terlih
         visible_symptoms: symptoms,
         treatment_steps: steps.length ? steps : [
           status === "Sehat"
-            ? "Pertahankan penyiraman sesuai jadwal dan pencahayaan yang cukup."
+            ? `Pertahankan penyiraman dan pencahayaan yang sesuai untuk ${commonName}.`
             : status === "Kurang Sehat"
-              ? "Pangkas bagian yang layu, cek kelembapan media tanam, dan sesuaikan pencahayaan."
-              : "Isolasi tanaman dari tanaman sehat, pangkas bagian terinfeksi, dan lakukan pengendalian hama/penyakit."
+              ? `Periksa kelembapan media, cahaya, dan bagian yang layu pada ${commonName}.`
+              : `Pisahkan bagian yang terinfeksi dan lakukan penanganan hama/penyakit pada ${commonName}.`
         ],
-        benefits: mergedBenefits,
-        drawbacks: mergedDrawbacks,
-        funfacts: mergedFunfacts,
+        benefits: finalBenefits,
+        drawbacks: finalDrawbacks,
+        funfacts: finalFunfacts,
         care_guide: {
-          sunlight: matchedBase.sun,
-          watering: matchedBase.water,
-          soil_media: matchedBase.soil
+          sunlight,
+          watering,
+          soil_media: soilMedia
         }
       };
     }
@@ -2238,4 +2222,4 @@ Periksa gambar ini secara langsung dan spesifik sesuai detail visual yang terlih
     });
   </script>
 </body>
-  </html>
+            </html>
