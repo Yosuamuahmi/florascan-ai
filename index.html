@@ -80,7 +80,7 @@
   <div id="app" class="relative w-full h-full overflow-hidden bg-[#0f1713]">
 
     <!-- 1. VIEWFINDER KAMERA & PREVIEW -->
-    <video id="cameraFeed" autoplay playsinline muted class="absolute inset-0 w-full h-full object-cover"></video>
+    <video id="cameraFeed" autoplay playsinline webkit-playsinline muted class="absolute inset-0 w-full h-full object-cover bg-black"></video>
     <img id="capturedPreview" alt="Pratinjau Tanaman" class="hidden absolute inset-0 w-full h-full object-cover bg-[#0f1713]" />
     <canvas id="captureCanvas" class="hidden"></canvas>
 
@@ -284,7 +284,7 @@
         </div>
 
         <p class="text-xs text-[#546b5e] leading-relaxed mb-4">
-          Identifikasi spesies & nama ilmiah dicocokkan langsung dengan <strong>Dataset 100.000+ Tanaman Lokal</strong> + Vision Model, sedangkan <strong>Gemini API</strong> berfokus memeriksa diagnosis kesehatan daun, hama/penyakit, serta solusi perawatannya secara super cepat.
+          Identifikasi spesies & nama ilmiah dicocokkan langsung dengan <strong>Dataset 100.000+ Tanaman Lokal</strong> + Vision Model, sedangkan <strong>Gemini 3.5 Flash-Lite API</strong> berfokus memeriksa diagnosis kesehatan daun, hama/penyakit, serta solusi perawatannya secara super cepat.
         </p>
 
         <label class="block text-xs font-semibold text-[#2c3e34] mb-1.5">Gemini API Key</label>
@@ -484,30 +484,65 @@
       previewEl.classList.add("hidden");
       videoEl.classList.remove("hidden");
 
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showCameraFallback("Browser tidak mendukung akses kamera atau belum menggunakan HTTPS.");
+      const getUserMediaFn =
+        (navigator.mediaDevices && navigator.mediaDevices.getUserMedia)
+          ? (constraints) => navigator.mediaDevices.getUserMedia(constraints)
+          : (navigator.getUserMedia || navigator.webkitGetUserMedia || navigator.mozGetUserMedia)
+            ? (constraints) => new Promise((resolve, reject) => {
+                (navigator.getUserMedia || navigator.webkitGetUserMedia || navigator.mozGetUserMedia)
+                  .call(navigator, constraints, resolve, reject);
+              })
+            : null;
+
+      if (!getUserMediaFn) {
+        showCameraFallback("Browser tidak mendukung akses kamera langsung (pastikan membuka halaman lewat HTTPS, bukan file lokal/iframe diblokir) atau pilih foto lewat Galeri.");
         return;
       }
 
-      try {
-        currentStream = await navigator.mediaDevices.getUserMedia({
-          audio: false,
-          video: {
-            facingMode: { ideal: currentFacingMode },
-            width: { ideal: 1280 },
-            height: { ideal: 720 }
-          }
-        });
-        videoEl.srcObject = currentStream;
+      // Coba 3 tingkat constraint kamera agar langsung menyala di semua HP/laptop
+      const constraintSteps = [
+        { audio: false, video: { facingMode: { ideal: currentFacingMode }, width: { ideal: 1280 }, height: { ideal: 720 } } },
+        { audio: false, video: { facingMode: currentFacingMode } },
+        { audio: false, video: true }
+      ];
 
-        const track = currentStream.getVideoTracks()[0];
-        if (track && typeof track.getCapabilities === "function") {
-          const caps = track.getCapabilities();
-          torchBtn.classList.toggle("hidden", !caps.torch);
+      let stream = null;
+      let lastError = null;
+      for (const constraints of constraintSteps) {
+        try {
+          stream = await getUserMediaFn(constraints);
+          if (stream) break;
+        } catch (err) {
+          lastError = err;
         }
-      } catch (err) {
-        console.warn("Gagal mengakses kamera:", err);
-        showCameraFallback("Izin kamera ditolak atau tidak tersedia. Gunakan tombol Galeri untuk memilih foto daun/tanaman.");
+      }
+
+      if (!stream) {
+        console.warn("Gagal mengakses kamera:", lastError);
+        const isNotAllowed = lastError && (lastError.name === "NotAllowedError" || lastError.name === "PermissionDeniedError");
+        showCameraFallback(
+          isNotAllowed
+            ? "Izin kamera belum diizinkan. Ketuk ikon gembok di bilah alamat browser -> Izinkan Kamera, lalu ketuk 'Coba Aktifkan Kamera'."
+            : "Kamera tidak dapat dibuka pada lingkungan ini (mis. pratinjau iframe atau belum HTTPS). Buka langsung di tab browser HTTPS atau gunakan tombol Galeri."
+        );
+        return;
+      }
+
+      currentStream = stream;
+      videoEl.srcObject = currentStream;
+      videoEl.setAttribute("playsinline", "true");
+      videoEl.muted = true;
+
+      try {
+        await videoEl.play();
+      } catch (playErr) {
+        console.warn("Autoplay video memerlukan interaksi sentuh:", playErr);
+      }
+
+      const track = currentStream.getVideoTracks()[0];
+      if (track && typeof track.getCapabilities === "function") {
+        const caps = track.getCapabilities();
+        torchBtn.classList.toggle("hidden", !caps.torch);
       }
     }
 
@@ -831,9 +866,6 @@
     }
 
     async function evaluatePlantHealthOnlyWithGemini(base64Image, apiKey, candidateCommon, candidateLatin, angle) {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 8500);
-
       const prompt = `Kandidat awal dari dataset 100.000 tanaman: "${candidateCommon}" (${candidateLatin}), sudut foto: "${angle}".
 Tugasmu HANYA memeriksa apakah foto ini benar bagian tanaman/daun, mengonfirmasi nama umum Indonesia + nama ilmiah Latin + famili secara akurat, dan mendiagnosis STATUS KESEHATAN daun/tanaman ini secara singkat (maksimal 2 kalimat Bahasa Indonesia, tanpa mengulang kata).`;
 
@@ -853,14 +885,19 @@ Tugasmu HANYA memeriksa apakah foto ini benar bagian tanaman/daun, mengonfirmasi
         required: ["is_valid_plant", "health_status"]
       };
 
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      // Utamakan Gemini 3.5 Flash-Lite sesuai permintaan, dengan cadangan otomatis jika model belum aktif di region tertentu
+      const candidateModels = [
+        "gemini-3.5-flash-lite",
+        "gemini-2.5-flash-lite"
+      ];
 
-      try {
-        const res = await fetch(endpoint, {
-          method: "POST",
-          signal: controller.signal,
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
+      for (const modelName of candidateModels) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 7500);
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+        try {
+          const payload = {
             contents: [{
               role: "user",
               parts: [
@@ -871,21 +908,32 @@ Tugasmu HANYA memeriksa apakah foto ini benar bagian tanaman/daun, mengonfirmasi
             generationConfig: {
               temperature: 0.1,
               maxOutputTokens: 450,
-              thinkingConfig: { thinkingBudget: 0 },
               responseMimeType: "application/json",
               responseSchema: schema
             }
-          })
-        });
+          };
 
-        clearTimeout(timeoutId);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        return text ? JSON.parse(text) : null;
-      } finally {
-        clearTimeout(timeoutId);
+          const res = await fetch(endpoint, {
+            method: "POST",
+            signal: controller.signal,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          clearTimeout(timeoutId);
+          if (!res.ok) {
+            console.warn(`Model ${modelName} HTTP ${res.status}, mencoba cadangan...`);
+            continue;
+          }
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text) return JSON.parse(text);
+        } catch (err) {
+          clearTimeout(timeoutId);
+          console.warn(`Gagal pada ${modelName}:`, err);
+        }
       }
+      return null;
     }
 
     function stopScanningVisuals() {
@@ -1333,6 +1381,19 @@ Tugasmu HANYA memeriksa apakah foto ini benar bagian tanaman/daun, mengonfirmasi
       updateHistoryBadge();
       startCamera();
       ensureLocalVisionModel();
+
+      // Aktifkan ulang kamera otomatis pada sentuhan pertama jika browser menahan autoplay
+      const resumeOnGesture = () => {
+        if (currentStream && videoEl.paused) {
+          videoEl.play().catch(() => {});
+        } else if (!currentStream && fallbackEl.classList.contains("hidden")) {
+          startCamera();
+        }
+        window.removeEventListener("touchstart", resumeOnGesture);
+        window.removeEventListener("click", resumeOnGesture);
+      };
+      window.addEventListener("touchstart", resumeOnGesture, { once: true, passive: true });
+      window.addEventListener("click", resumeOnGesture, { once: true });
     });
   </script>
 </body>
