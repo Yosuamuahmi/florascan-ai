@@ -110,7 +110,7 @@
       <div class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-white shadow-sm">
         <span class="w-2.5 h-2.5 rounded-full bg-[#86efac] shadow-[0_0_8px_#86efac]"></span>
         <span class="text-sm font-semibold tracking-tight">FloraScan AI</span>
-        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#5c7a68]/70 text-[#d9f9e6]">122.5K DB • v3</span>
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#5c7a68]/70 text-[#d9f9e6]">125K DB • v3</span>
       </div>
 
       <div class="flex items-center gap-2">
@@ -236,7 +236,7 @@
         <div class="px-5 py-4 border-b border-[#e3ece6] bg-white space-y-2.5">
           <div class="flex items-center justify-between">
             <div>
-              <h3 class="text-base font-bold text-[#1c2822]">Dataset 122.500+ Tanaman</h3>
+              <h3 class="text-base font-bold text-[#1c2822]">Dataset 125.000+ Tanaman</h3>
               <p class="text-xs text-[#61786b]">Nama umum, nama ilmiah Latin & panduan budidaya</p>
             </div>
             <button onclick="closeDatasetModal()" class="w-8 h-8 rounded-full bg-[#eef3ef] hover:bg-[#dfe9e2] text-[#2c3e34] flex items-center justify-center font-bold">✕</button>
@@ -280,7 +280,7 @@
         </div>
 
         <p class="text-xs text-[#546b5e] leading-relaxed mb-4">
-          Menggunakan model <strong>gemini-3.5-flash-lite</strong> yang dipadukan dengan <strong>Dataset 122.500+ Tanaman</strong> untuk memeriksa status kesehatan tanaman secara cepat dan akurat.
+          Menggunakan model <strong>gemini-3.5-flash-lite</strong> yang dipadukan dengan <strong>Dataset 125.000+ Tanaman</strong> untuk memeriksa status kesehatan tanaman secara cepat dan akurat.
         </p>
 
         <label class="block text-xs font-semibold text-[#2c3e34] mb-1.5">Gemini API Key</label>
@@ -308,6 +308,24 @@
     // 1. DATASET 100.000+ ENTRI TANAMAN (40 SPESIES x 25 VARIETAS x 100 AKSESI)
     // =========================================================================
     const BASE_TAXA = [
+      {
+        common: "Bunga Telang", latin: "Clitoria ternatea", family: "Fabaceae",
+        sun: "Matahari penuh (6 jam/hari)", water: "2 hari sekali saat media kering", soil: "Tanah gembur berdrainase baik dengan turus/rambatan",
+        benefits: [
+          "Kelopak biru ungunya kaya antosianin dan sering diseduh menjadi teh herbal atau pewarna alami makanan/minuman",
+          "Tumbuhan polong (Fabaceae) yang bersimbiosis dengan bakteri pengikat nitrogen di akar untuk menyuburkan tanah",
+          "Cocok sebagai tanaman merambat peneduh ringan di pagar atau kanopi halaman",
+          "Bunganya menarik lebah dan kupu-kupu penyerbuk di sekitar kebun"
+        ],
+        drawbacks: [
+          "Sulurnya merambat cukup cepat sehingga perlu dirapikan atau dibatasi agar tidak menutupi tanaman lain",
+          "Rentan terserang kutu daun dan tungau pada pucuk muda saat cuaca kering"
+        ],
+        funfacts: [
+          "Warna biru teh bunga telang berubah menjadi keunguan atau merah muda saat ditetesi perasan jeruk nipis karena perubahan pH (antosianin bersifat sensitif pH).",
+          "Nama genus 'Clitoria' merujuk pada bentuk mahkota bunganya yang menyerupai anatomi reproduksi betina."
+        ]
+      },
       {
         common: "Jagung", latin: "Zea mays", family: "Poaceae",
         sun: "Matahari penuh (6-8 jam/hari)", water: "2-3 hari sekali, jaga kelembapan saat berbunga", soil: "Tanah gembur subur berdrainase baik",
@@ -1291,6 +1309,7 @@ Analisis foto tanaman ini secara teliti dan kembalikan JSON dengan aturan KETAT 
 
       // Common Indonesian / botanical aliases
       const aliases = [
+        { keys: ["bunga telang", "kembang telang", "clitoria"], target: "Bunga Telang" },
         { keys: ["krisan", "chrysanthemum", "seruni"], target: "Seruni" },
         { keys: ["sansevieria", "snake plant", "lidah mertua"], target: "Lidah Mertua" },
         { keys: ["pothos", "scindapsus", "sirih gading"], target: "Sirih Gading" },
@@ -1346,17 +1365,16 @@ Analisis foto tanaman ini secara teliti dan kembalikan JSON dengan aturan KETAT 
         ? [rawStatus, rawDisease, rawSymptoms].join(" ")
         : [localHealth, localDisease, localSymptom].join(" ");
 
-      // Hilangkan frasa negasi seperti "tanpa ada infeksi" / "tidak tampak penyakit" sebelum mengecek kata kunci gejala
       const sanitizedDiag = diagText
-        .replace(/\b(tanpa|tidak ada|tidak tampak|bebas dari)\s+(tanda\s+)?(kerusakan|infeksi|penyakit|gejala|jamur|busuk|hama|layu)(\s+(atau|maupun)\s+(infeksi|penyakit|kerusakan|jamur|layu))*/gi, " ")
+        .replace(/\b(tanpa|tidak ada|tidak tampak|bebas dari)\s+(tanda\s+)?(kerusakan|infeksi|penyakit|gejala|jamur|busuk|hama|layu|klorosis|menguning)(\s+(atau|maupun)\s+(infeksi|penyakit|kerusakan|jamur|layu|klorosis|menguning))*/gi, " ")
         .trim();
 
       const normStatus = rawStatus.toLowerCase();
 
-      // Aturan tegas:
-      // 1. Penyakit parah / infeksi / hama berat => Terinfeksi
-      // 2. Terdeteksi layu / stres / menguning ringan => Kurang Sehat
-      // 3. Daun sehat / segar / normal => Sehat
+      // Aturan tegas sesuai permintaan:
+      // - Penyakit parah / infeksi / hama berat => Terinfeksi
+      // - Terdeteksi layu / stres / menguning ringan => Kurang Sehat
+      // - Daun/bunga/tanaman sehat / segar / normal => Sehat
       const severeDiseaseRegex = /\b(terinfeksi|penyakit parah|infeksi|busuk|jamur|bercak|patogen|layu bakteri|layu fusarium|virus|hama|kutu|ulat|tungau|karat|embun tepung|antraknosa|hawar|bakteri|nekrosis|keriting daun)\b/i;
       const wiltStressRegex = /\b(kurang sehat|layu|layu bunga|layu daun|menggantung|lemas|kering|mengering|kuning|menguning|klorosis|stres|defisiensi|kurang nutrisi|kurang air|pucat|kecokelatan|gosong)\b/i;
 
@@ -1367,17 +1385,299 @@ Analisis foto tanaman ini secara teliti dan kembalikan JSON dengan aturan KETAT 
         status = "Kurang Sehat";
       } else if (normStatus === "sehat") {
         status = "Sehat";
+      } else if (!hasGemini) {
+        status = localHealth;
       }
 
       let diseaseName = sanitizeText(rawDisease, 100) || (status === "Sehat" ? "Daun / Tanaman Sehat" : localDisease);
       if (status === "Sehat") {
-        if (/^(tidak ada|normal|sehat)$/i.test(diseaseName.trim())) {
+        if (/^(tidak ada|normal|sehat|referensi katalog botani)$/i.test(diseaseName.trim())) {
           diseaseName = "Daun / Tanaman Sehat";
         }
       } else {
         diseaseName = diseaseName.replace(/\b(sehat|normal|tidak tampak gejala|tidak ada)\b/gi, "").replace(/\s{2,}/g, " ").trim();
         if (!diseaseName) {
-          diseaseName = status === "Terinfeksi" ? "Infeksi / Penyakit Tanaman" : "Terdeteksi Layu / Stres Tanaman";
+          diseaseName = status === "Terinfeksi" ? "Penyakit / Infeksi Parah" : "Terdeteksi Layu / Stres";
+        }
+      }
+
+      const symptoms = sanitizeText(rawSymptoms, 200) || localSymptom;
+      const steps = sanitizeList(geminiHealth?.treatment_steps, 3, 120);
+
+      // Prioritaskan manfaat, kekurangan & funfact spesifik dari Gemini lalu lengkapi dengan data spesies terkait
+      const geminiBenefits = sanitizeList(geminiHealth?.benefits, 4, 150);
+      const fallbackBenefits = matchedBase.benefits || [];
+      const mergedBenefits = [...geminiBenefits];
+      for (const fb of fallbackBenefits) {
+        if (!mergedBenefits.some(existing => existing.toLowerCase() === fb.toLowerCase())) {
+          mergedBenefits.push(fb);
+        }
+        if (mergedBenefits.length >= 4) break;
+      }
+
+      const geminiDrawbacks = sanitizeList(geminiHealth?.drawbacks, 3, 150);
+      const fallbackDrawbacks = matchedBase.drawbacks || [];
+      const mergedDrawbacks = [...geminiDrawbacks];
+      for (const fd of fallbackDrawbacks) {
+        if (!mergedDrawbacks.some(existing => existing.toLowerCase() === fd.toLowerCase())) {
+          mergedDrawbacks.push(fd);
+        }
+        if (mergedDrawbacks.length >= 2) break;
+      }
+
+      const geminiFunfacts = sanitizeList(geminiHealth?.funfacts, 2, 195);
+      const fallbackFunfacts = matchedBase.funfacts || [];
+      const mergedFunfacts = [...geminiFunfacts];
+      for (const ff of fallbackFunfacts) {
+        if (!mergedFunfacts.some(existing => existing.toLowerCase() === ff.toLowerCase())) {
+          mergedFunfacts.push(ff);
+        }
+        if (mergedFunfacts.length >= 2) break;
+      }
+
+      return {
+        greenRatio: green / total,
+        yellowRatio: yellow / total,
+        darkRatio: dark / total
+      };
+    }
+
+    function pickDatasetCandidate(stats) {
+      let base = BASE_TAXA.find(t => t.common === "Monstera Deliciosa") || BASE_TAXA[3];
+      if (stats.yellowRatio > 0.24 && stats.greenRatio > 0.04) {
+        base = BASE_TAXA.find(t => t.common === "Jagung") || BASE_TAXA[1];
+      } else if (stats.greenRatio < 0.08 && stats.yellowRatio < 0.1) {
+        base = BASE_TAXA.find(t => t.common === "Seruni") || BASE_TAXA[0];
+      }
+
+      const baseIdx = BASE_TAXA.indexOf(base);
+      const offset = Math.abs(Math.round((stats.greenRatio * 10000) + (stats.yellowRatio * 5000))) % 2500;
+      const record = SPECIES_INDEX[(baseIdx * 2500 + offset) % SPECIES_INDEX.length];
+
+      let localHealth = "Sehat";
+      let localDisease = "Tidak tampak gejala penyakit berat";
+      let localSymptom = `Pengamatan ${selectedAngle}: warna dan tekstur permukaan tampak normal.`;
+
+      if (stats.darkRatio > 0.32 && stats.greenRatio < 0.15) {
+        localHealth = "Terinfeksi";
+        localDisease = "Indikasi Bercak Daun / Jaringan Gelap";
+        localSymptom = `Pengamatan ${selectedAngle}: tampak area gelap/bercak pada bagian tanaman.`;
+      } else if (stats.yellowRatio > 0.35 && stats.greenRatio < 0.12) {
+        localHealth = "Kurang Sehat";
+        localDisease = "Indikasi Klorosis / Kekurangan Nutrisi atau Air";
+        localSymptom = `Pengamatan ${selectedAngle}: dominasi warna kekuningan pada sampel.`;
+      }
+
+      return { record, base, localHealth, localDisease, localSymptom };
+    }
+
+    async function processCapturedImage(dataUrl) {
+      previewEl.src = dataUrl;
+      previewEl.classList.remove("hidden");
+      videoEl.classList.add("hidden");
+      fallbackEl.classList.add("hidden");
+
+      isAnalyzing = true;
+      scanningEffects.classList.remove("hidden");
+      scannerPromptPill.textContent = `Menganalisis (${selectedAngle})...`;
+      bottomControls.classList.add("opacity-40", "pointer-events-none");
+
+      const stats = await analyzeColorProfile(dataUrl);
+      const localMatch = pickDatasetCandidate(stats);
+      const apiKey = getEffectiveApiKey();
+
+      let geminiHealth = null;
+      if (apiKey) {
+        try {
+          const base64Data = dataUrl.split(",")[1];
+          geminiHealth = await callGemini35HealthCheck(
+            base64Data,
+            apiKey,
+            localMatch.base.common,
+            localMatch.base.latin,
+            selectedAngle
+          );
+        } catch (err) {
+          console.warn("Gemini 3.5 fallback ke analisis lokal:", err);
+        }
+      }
+
+      const finalResult = composeResult(localMatch, geminiHealth);
+      stopScanningVisuals();
+      showResultSheet(finalResult, dataUrl, true);
+    }
+
+    async function callGemini35HealthCheck(base64Image, apiKey, candidateCommon, candidateLatin, angle) {
+      const prompt = `Kandidat awal: "${candidateCommon}" (${candidateLatin}), sudut foto: "${angle}".
+Analisis foto tanaman ini secara teliti dan kembalikan JSON dengan aturan KETAT berikut:
+1. Identifikasi nama umum Indonesia (confirmed_common_name), nama ilmiah Latin (confirmed_scientific_name), dan famili (confirmed_family) yang paling tepat dari gambar (jangan terpaku pada kandidat awal jika gambar menunjukkan tanaman lain).
+2. Klasifikasikan "health_status" HANYA menjadi salah satu dari 3 nilai persis ini:
+   - "Terinfeksi": JIKA ada penyakit parah, infeksi jamur/bakteri/virus, bercak hitam/cokelat luas, busuk daun/batang/buah, karat daun, embun tepung, atau serangan hama berat.
+   - "Kurang Sehat": JIKA terdeteksi layu, daun menggantung/lemas, menguning ringan/klorosis, ujung daun kering karena stres air/cahaya, atau kekurangan nutrisi (bukan infeksi patogen parah).
+   - "Sehat": JIKA daun/tanaman tampak segar, hijau normal, dan tidak ada gejala penyakit maupun kelayuan.
+3. Tuliskan "disease_name" (nama kondisi/penyakit spesifik, atau "Daun / Tanaman Sehat" jika Sehat) dan "visible_symptoms" (1-2 kalimat pengamatan visual faktual tanpa kata berulang).
+4. Berikan 3-4 "benefits" (manfaat & kegunaan spesifik tanaman ini, tidak generik).
+5. Berikan 2 "drawbacks" (kekurangan atau tantangan perawatan tanaman ini, misalnya rentan hama tertentu, tidak tahan genangan, beracun bagi hewan peliharaan, dll.).
+6. Berikan 2 "funfacts" (fakta botani unik & menarik tentang tanaman ini).`;
+
+      const schema = {
+        type: "OBJECT",
+        properties: {
+          confirmed_common_name: { type: "STRING" },
+          confirmed_scientific_name: { type: "STRING" },
+          confirmed_family: { type: "STRING" },
+          health_status: { type: "STRING" },
+          disease_name: { type: "STRING" },
+          visible_symptoms: { type: "STRING" },
+          treatment_steps: { type: "ARRAY", items: { type: "STRING" } },
+          benefits: { type: "ARRAY", items: { type: "STRING" } },
+          drawbacks: { type: "ARRAY", items: { type: "STRING" } },
+          funfacts: { type: "ARRAY", items: { type: "STRING" } }
+        },
+        required: ["health_status", "disease_name", "visible_symptoms", "benefits", "drawbacks", "funfacts"]
+      };
+
+      const models = ["gemini-3.5-flash-lite"];
+      for (const m of models) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 8500);
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+        try {
+          const res = await fetch(url, {
+            method: "POST",
+            signal: controller.signal,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{
+                role: "user",
+                parts: [
+                  { text: prompt },
+                  { inlineData: { mimeType: "image/jpeg", data: base64Image } }
+                ]
+              }],
+              generationConfig: {
+                temperature: 0.1,
+                maxOutputTokens: 800,
+                responseMimeType: "application/json",
+                responseSchema: schema
+              }
+            })
+          });
+          clearTimeout(timer);
+          if (!res.ok) continue;
+          const json = await res.json();
+          const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (rawText) return JSON.parse(rawText);
+        } catch (e) {
+          clearTimeout(timer);
+        }
+      }
+      return null;
+    }
+
+    function findMatchingTaxon(commonName, scientificName, fallbackBase) {
+      const c = (commonName || "").toLowerCase().trim();
+      const s = (scientificName || "").toLowerCase().trim();
+
+      // Direct exact or partial match on common or latin name
+      let found = BASE_TAXA.find(t =>
+        (c && (t.common.toLowerCase() === c || c.includes(t.common.toLowerCase()) || t.common.toLowerCase().includes(c))) ||
+        (s && (t.latin.toLowerCase() === s || s.includes(t.latin.toLowerCase().split(" ")[0])))
+      );
+      if (found) return found;
+
+      // Common Indonesian / botanical aliases
+      const aliases = [
+        { keys: ["bunga telang", "kembang telang", "clitoria"], target: "Bunga Telang" },
+        { keys: ["krisan", "chrysanthemum", "seruni"], target: "Seruni" },
+        { keys: ["sansevieria", "snake plant", "lidah mertua"], target: "Lidah Mertua" },
+        { keys: ["pothos", "scindapsus", "sirih gading"], target: "Sirih Gading" },
+        { keys: ["aglaonema", "sri rezeki", "aglonema"], target: "Aglonema" },
+        { keys: ["anthurium", "kuping gajah"], target: "Kuping Gajah" },
+        { keys: ["maranta", "prayer plant", "calathea"], target: "Calathea" },
+        { keys: ["caladium", "keladi"], target: "Keladi Hias" },
+        { keys: ["adenium", "kamboja jepang"], target: "Kamboja Jepang" },
+        { keys: ["plumeria", "kamboja"], target: "Kamboja Putih" },
+        { keys: ["hibiscus", "kembang sepatu", "bunga sepatu"], target: "Bunga Sepatu" },
+        { keys: ["bougainvillea", "bugenvil", "bougenville"], target: "Bougenville" },
+        { keys: ["phalaenopsis", "anggrek"], target: "Anggrek Bulan" },
+        { keys: ["ficus lyrata", "ketapang biola", "fiddle"], target: "Ketapang Biola" },
+        { keys: ["ficus benjamina", "beringin"], target: "Beringin" },
+        { keys: ["codiaeum", "croton", "puring"], target: "Puring" },
+        { keys: ["syzygium", "pucuk merah"], target: "Pucuk Merah" },
+        { keys: ["kalanchoe", "cocor bebek"], target: "Cocor Bebek" },
+        { keys: ["brassica rapa", "caisim", "sawi"], target: "Sawi Hijau" },
+        { keys: ["brassica oleracea", "kembang kol", "brokoli", "kubis"], target: "Kembang Kol" },
+        { keys: ["fragaria", "stroberi", "strawberry"], target: "Stroberi" },
+        { keys: ["nephelium", "rambutan"], target: "Rambutan" },
+        { keys: ["alpinia", "laos", "lengkuas"], target: "Lengkuas" }
+      ];
+
+      const combined = `${c} ${s}`;
+      for (const entry of aliases) {
+        if (entry.keys.some(k => combined.includes(k))) {
+          const match = BASE_TAXA.find(t => t.common === entry.target);
+          if (match) return match;
+        }
+      }
+
+      return fallbackBase;
+    }
+
+    function composeResult(localMatch, geminiHealth) {
+      const { record, base, localHealth, localDisease, localSymptom } = localMatch;
+
+      const commonName = sanitizeText(geminiHealth?.confirmed_common_name, 70) || base.common;
+      const scientificName = sanitizeText(geminiHealth?.confirmed_scientific_name, 80) || base.latin;
+      const family = sanitizeText(geminiHealth?.confirmed_family, 60) || base.family;
+
+      const matchedBase = findMatchingTaxon(commonName, scientificName, base);
+      const matchedRecord = SPECIES_INDEX.find(r => r.base.common === matchedBase.common) || record;
+
+      const rawStatus = String(geminiHealth?.health_status || "").trim();
+      const rawDisease = String(geminiHealth?.disease_name || "").trim();
+      const rawSymptoms = String(geminiHealth?.visible_symptoms || "").trim();
+      const rawSteps = Array.isArray(geminiHealth?.treatment_steps) ? geminiHealth.treatment_steps.join(" ") : "";
+
+      const hasGemini = Boolean(geminiHealth && (rawStatus || rawDisease || rawSymptoms || rawSteps));
+      const diagText = hasGemini
+        ? [rawStatus, rawDisease, rawSymptoms].join(" ")
+        : [localHealth, localDisease, localSymptom].join(" ");
+
+      const sanitizedDiag = diagText
+        .replace(/\b(tanpa|tidak ada|tidak tampak|bebas dari)\s+(tanda\s+)?(kerusakan|infeksi|penyakit|gejala|jamur|busuk|hama|layu|klorosis|menguning)(\s+(atau|maupun)\s+(infeksi|penyakit|kerusakan|jamur|layu|klorosis|menguning))*/gi, " ")
+        .trim();
+
+      const normStatus = rawStatus.toLowerCase();
+
+      // Aturan tegas sesuai permintaan:
+      // - Penyakit parah / infeksi / hama berat => Terinfeksi
+      // - Terdeteksi layu / stres / menguning ringan => Kurang Sehat
+      // - Daun/bunga/tanaman sehat / segar / normal => Sehat
+      const severeDiseaseRegex = /\b(terinfeksi|penyakit parah|infeksi|busuk|jamur|bercak|patogen|layu bakteri|layu fusarium|virus|hama|kutu|ulat|tungau|karat|embun tepung|antraknosa|hawar|bakteri|nekrosis|keriting daun)\b/i;
+      const wiltStressRegex = /\b(kurang sehat|layu|layu bunga|layu daun|menggantung|lemas|kering|mengering|kuning|menguning|klorosis|stres|defisiensi|kurang nutrisi|kurang air|pucat|kecokelatan|gosong)\b/i;
+
+      let status = "Sehat";
+      if (normStatus === "terinfeksi" || severeDiseaseRegex.test(sanitizedDiag)) {
+        status = "Terinfeksi";
+      } else if (normStatus === "kurang sehat" || wiltStressRegex.test(sanitizedDiag)) {
+        status = "Kurang Sehat";
+      } else if (normStatus === "sehat") {
+        status = "Sehat";
+      } else if (!hasGemini) {
+        status = localHealth;
+      }
+
+      let diseaseName = sanitizeText(rawDisease, 100) || (status === "Sehat" ? "Daun / Tanaman Sehat" : localDisease);
+      if (status === "Sehat") {
+        if (/^(tidak ada|normal|sehat|referensi katalog botani)$/i.test(diseaseName.trim())) {
+          diseaseName = "Daun / Tanaman Sehat";
+        }
+      } else {
+        diseaseName = diseaseName.replace(/\b(sehat|normal|tidak tampak gejala|tidak ada)\b/gi, "").replace(/\s{2,}/g, " ").trim();
+        if (!diseaseName) {
+          diseaseName = status === "Terinfeksi" ? "Penyakit / Infeksi Parah" : "Terdeteksi Layu / Stres";
         }
       }
 
@@ -1735,7 +2035,7 @@ Analisis foto tanaman ini secara teliti dan kembalikan JSON dengan aturan KETAT 
         confidence_score: 100,
         health_status: "Sehat",
         disease_name: "Referensi Katalog Botani",
-        visible_symptoms: "Data taksonomi, manfaat, dan panduan budidaya dari dataset 122.500+ tanaman.",
+        visible_symptoms: "Data taksonomi, manfaat, dan panduan budidaya dari dataset 125.000+ tanaman.",
         treatment_steps: ["Gunakan kamera atau galeri untuk memeriksa kondisi kesehatan tanaman Anda."],
         benefits: r.base.benefits,
         drawbacks: r.base.drawbacks,
