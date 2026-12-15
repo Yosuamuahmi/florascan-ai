@@ -757,6 +757,7 @@ Tugasmu HANYA memeriksa apakah ini tanaman/daun, mengonfirmasi nama umum Indones
         geminiHealth?.health_status || "",
         geminiHealth?.disease_name || "",
         geminiHealth?.visible_symptoms || "",
+        Array.isArray(geminiHealth?.treatment_steps) ? geminiHealth.treatment_steps.join(" ") : "",
         localHealth,
         localDisease,
         localSymptom
@@ -784,7 +785,7 @@ Tugasmu HANYA memeriksa apakah ini tanaman/daun, mengonfirmasi nama umum Indones
         family: family,
         confidence_score: geminiHealth ? 94 : 88,
         health_status: status,
-        disease_name: diseaseName,
+        disease_name: status === "Sehat" ? diseaseName : diseaseName.replace(/sehat|normal/gi, "").trim() || (status === "Terinfeksi" ? "Infeksi / Penyakit Tanaman" : "Kondisi Layu / Stres Tanaman"),
         visible_symptoms: symptoms,
         treatment_steps: steps.length ? steps : [
           status === "Sehat"
@@ -1219,4 +1220,4 @@ Tugasmu HANYA memeriksa apakah ini tanaman/daun, mengonfirmasi nama umum Indones
     });
   </script>
 </body>
-  </html>
+</html>
