@@ -25,33 +25,16 @@
       color: #1c2822;
     }
 
-    /* Animasi Scanning Beam Google Lens */
     @keyframes scanBeam {
-      0% {
-        top: 6%;
-        opacity: 0;
-      }
-      12% {
-        opacity: 1;
-      }
-      88% {
-        opacity: 1;
-      }
-      100% {
-        top: 94%;
-        opacity: 0;
-      }
+      0% { top: 6%; opacity: 0; }
+      12% { opacity: 1; }
+      88% { opacity: 1; }
+      100% { top: 94%; opacity: 0; }
     }
 
     @keyframes pulseDot {
-      0%, 100% {
-        transform: scale(0.8);
-        opacity: 0.45;
-      }
-      50% {
-        transform: scale(1.35);
-        opacity: 1;
-      }
+      0%, 100% { transform: scale(0.8); opacity: 0.45; }
+      50% { transform: scale(1.35); opacity: 1; }
     }
 
     .scanning-beam {
@@ -69,7 +52,6 @@
       animation: pulseDot 1.6s ease-in-out infinite;
     }
 
-    /* Custom Scrollbar Bottom Sheet */
     .sheet-scroll::-webkit-scrollbar {
       width: 5px;
     }
@@ -81,7 +63,6 @@
       border-radius: 999px;
     }
 
-    /* Bottom Sheet Transition */
     #bottomSheet {
       transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), height 0.36s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform, height;
@@ -93,7 +74,6 @@
 </head>
 <body class="select-none">
 
-  <!-- CONTAINER UTAMA FULLSCREEN -->
   <div id="app" class="relative w-full h-full overflow-hidden bg-[#0f1713]">
 
     <!-- 1. VIEWFINDER KAMERA & PREVIEW GAMBAR -->
@@ -101,10 +81,9 @@
     <img id="capturedPreview" alt="Pratinjau Tanaman" class="hidden absolute inset-0 w-full h-full object-cover bg-[#0f1713]" />
     <canvas id="captureCanvas" class="hidden"></canvas>
 
-    <!-- Overlay Gelap Halus agar UI Kontras -->
     <div id="viewfinderOverlay" class="absolute inset-0 pointer-events-none bg-gradient-to-b from-black/55 via-transparent to-black/70"></div>
 
-    <!-- Fallback Jika Kamera Tidak Tersedia / Diblokir -->
+    <!-- Fallback Kamera -->
     <div id="cameraFallback" class="hidden absolute inset-0 flex flex-col items-center justify-center px-6 text-center bg-[#14201a] text-white z-10">
       <div class="w-16 h-16 rounded-2xl bg-[#5c7a68]/30 border border-[#8fb39d]/40 flex items-center justify-center mb-4">
         <svg class="w-8 h-8 text-[#a7cbb5]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -126,15 +105,13 @@
       </div>
     </div>
 
-    <!-- 2. HEADER ATAS (FLOATING CONTROLS) -->
+    <!-- 2. HEADER ATAS -->
     <header class="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-4 pt-4 pb-3 sm:px-6">
-      <!-- Brand Pill -->
       <div class="flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-white shadow-sm">
         <span class="w-2.5 h-2.5 rounded-full bg-[#86efac] shadow-[0_0_8px_#86efac]"></span>
         <span class="text-sm font-semibold tracking-tight">FloraScan AI</span>
       </div>
 
-      <!-- Tombol Aksi Kanan: Torch, Switch Camera, Riwayat, Pengaturan API -->
       <div class="flex items-center gap-2">
         <button id="torchBtn" onclick="toggleTorch()" title="Lampu Kilat / Flash" class="hidden w-10 h-10 rounded-full bg-black/45 hover:bg-black/65 backdrop-blur-md border border-white/15 text-white flex items-center justify-center transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
@@ -155,7 +132,7 @@
           <span id="historyBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#6b8e78] text-[10px] font-bold text-white flex items-center justify-center border border-black/40">0</span>
         </button>
 
-        <button onclick="openApiModal()" title="Pengaturan Gemini API Key 3.5" class="relative w-10 h-10 rounded-full bg-black/45 hover:bg-black/65 backdrop-blur-md border border-white/15 text-white flex items-center justify-center transition">
+        <button onclick="openApiModal()" title="Pengaturan Gemini API Key" class="relative w-10 h-10 rounded-full bg-black/45 hover:bg-black/65 backdrop-blur-md border border-white/15 text-white flex items-center justify-center transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -165,16 +142,14 @@
       </div>
     </header>
 
-    <!-- 3. BINGKAI PEMINDAI GOOGLE LENS (TENGAH LAYAR) -->
+    <!-- 3. BINGKAI PEMINDAI GOOGLE LENS -->
     <div id="scannerContainer" class="absolute inset-0 z-20 flex flex-col items-center justify-center pointer-events-none px-6">
       <div class="relative w-64 h-64 sm:w-72 sm:h-72 md:w-80 md:h-80">
-        <!-- 4 Sudut Bingkai Lengkung ala Google Lens -->
         <div class="absolute top-0 left-0 w-11 h-11 border-t-[3.5px] border-l-[3.5px] border-white/90 rounded-tl-3xl"></div>
         <div class="absolute top-0 right-0 w-11 h-11 border-t-[3.5px] border-r-[3.5px] border-white/90 rounded-tr-3xl"></div>
         <div class="absolute bottom-0 left-0 w-11 h-11 border-b-[3.5px] border-l-[3.5px] border-white/90 rounded-bl-3xl"></div>
         <div class="absolute bottom-0 right-0 w-11 h-11 border-b-[3.5px] border-r-[3.5px] border-white/90 rounded-br-3xl"></div>
 
-        <!-- Animasi Garis Pemindai & Titik Bercahaya (Aktif saat menganalisis) -->
         <div id="scanningEffects" class="hidden absolute inset-0 overflow-hidden rounded-3xl">
           <div class="scanning-beam"></div>
           <span class="scan-dot absolute top-1/4 left-1/3 w-2.5 h-2.5 rounded-full bg-[#86efac] shadow-[0_0_10px_#86efac]"></span>
@@ -184,18 +159,15 @@
         </div>
       </div>
 
-      <!-- Label Status Pemindaian -->
       <div id="scannerPromptPill" class="mt-6 px-4 py-2 rounded-full bg-black/50 backdrop-blur-md border border-white/15 text-white/95 text-xs sm:text-sm font-medium tracking-wide text-center shadow-md">
         Arahkan kamera ke daun atau tanaman
       </div>
     </div>
 
-    <!-- 4. KONTROL BAWAH: GALERI, SHUTTER BUTTON, PINDAI ULANG -->
+    <!-- 4. KONTROL BAWAH -->
     <div id="bottomControls" class="absolute bottom-0 left-0 right-0 z-30 pb-7 pt-4 px-6 flex items-center justify-center gap-8 sm:gap-12">
-      <!-- Input File Tersembunyi -->
       <input id="galleryInput" type="file" accept="image/*" class="hidden" onchange="handleGalleryUpload(event)" />
 
-      <!-- Tombol Unggah Galeri -->
       <button onclick="triggerGallery()" class="flex flex-col items-center gap-1.5 group">
         <div class="w-12 h-12 rounded-full bg-black/50 group-hover:bg-black/70 backdrop-blur-md border border-white/20 text-white flex items-center justify-center transition shadow-md">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
@@ -205,7 +177,6 @@
         <span class="text-[11px] font-medium text-white/85">Galeri</span>
       </button>
 
-      <!-- Tombol Rana Besar (Shutter Button) -->
       <button id="shutterBtn" onclick="capturePhoto()" aria-label="Ambil Foto Tanaman" class="relative w-20 h-20 rounded-full p-1.5 bg-white/25 backdrop-blur-md border-2 border-white flex items-center justify-center shadow-[0_0_25px_rgba(0,0,0,0.45)] active:scale-95 transition">
         <div class="w-full h-full rounded-full bg-white flex items-center justify-center text-[#3c5947]">
           <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -214,7 +185,6 @@
         </div>
       </button>
 
-      <!-- Tombol Riwayat Cepat -->
       <button onclick="openHistoryModal()" class="flex flex-col items-center gap-1.5 group">
         <div class="w-12 h-12 rounded-full bg-black/50 group-hover:bg-black/70 backdrop-blur-md border border-white/20 text-white flex items-center justify-center transition shadow-md">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
@@ -225,7 +195,6 @@
       </button>
     </div>
 
-    <!-- Tombol Floating Pindai Ulang (Muncul saat Pratinjau Foto Aktif) -->
     <button id="floatingRescanBtn" onclick="resetToCamera()" class="hidden absolute top-16 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-full bg-[#3c5947]/95 hover:bg-[#2f4738] text-white text-xs sm:text-sm font-semibold shadow-lg border border-white/20 backdrop-blur-md flex items-center gap-2 transition">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
@@ -234,9 +203,8 @@
       Pindai Ulang
     </button>
 
-    <!-- 5. DRAGGABLE BOTTOM SHEET HASIL ANALISIS (ALA GOOGLE LENS) -->
+    <!-- 5. DRAGGABLE BOTTOM SHEET -->
     <section id="bottomSheet" class="fixed left-0 right-0 bottom-0 z-40 translate-y-full h-[68vh] max-w-2xl mx-auto bg-[#f8faf8] rounded-t-[28px] shadow-[0_-10px_40px_rgba(0,0,0,0.35)] border-t border-[#dce6df] flex flex-col">
-      <!-- Handle Bar (Area Tarik / Geser) -->
       <div id="sheetDragHandle" class="pt-3 pb-2.5 px-5 cursor-grab active:cursor-grabbing flex flex-col items-center shrink-0 touch-none">
         <div class="w-11 h-1.5 rounded-full bg-[#c4d3c9] mb-2"></div>
         <div class="w-full flex items-center justify-between">
@@ -247,13 +215,10 @@
         </div>
       </div>
 
-      <!-- Konten Scrollable Bottom Sheet -->
-      <div id="sheetContent" class="sheet-scroll flex-1 overflow-y-auto px-5 pb-8 space-y-4">
-        <!-- Diisi secara dinamis oleh JavaScript -->
-      </div>
+      <div id="sheetContent" class="sheet-scroll flex-1 overflow-y-auto px-5 pb-8 space-y-4"></div>
     </section>
 
-    <!-- 6. MODAL RIWAYAT PEMINDAIAN -->
+    <!-- 6. MODAL RIWAYAT -->
     <div id="historyModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div class="w-full max-w-lg max-h-[85vh] bg-[#f8faf8] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[#dce6df] flex flex-col overflow-hidden">
         <div class="px-5 py-4 border-b border-[#e3ece6] flex items-center justify-between bg-white">
@@ -270,13 +235,11 @@
             </button>
           </div>
         </div>
-        <div id="historyList" class="sheet-scroll flex-1 overflow-y-auto p-4 space-y-3">
-          <!-- Item riwayat dirender di sini -->
-        </div>
+        <div id="historyList" class="sheet-scroll flex-1 overflow-y-auto p-4 space-y-3"></div>
       </div>
     </div>
 
-    <!-- 7. MODAL PENGATURAN GEMINI API KEY -->
+    <!-- 7. MODAL PENGATURAN API KEY -->
     <div id="apiModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-[#dce6df] p-6">
         <div class="flex items-center justify-between mb-3">
@@ -286,13 +249,13 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
               </svg>
             </div>
-            <h3 class="text-base font-bold text-[#1c2822]">Konfigurasi Gemini API 3.5</h3>
+            <h3 class="text-base font-bold text-[#1c2822]">Konfigurasi Gemini API</h3>
           </div>
           <button onclick="closeApiModal()" class="w-8 h-8 rounded-full bg-[#f0f4f1] hover:bg-[#e1e9e4] text-[#2c3e34] flex items-center justify-center font-bold">✕</button>
         </div>
 
         <p class="text-xs text-[#546b5e] leading-relaxed mb-4">
-          Masukkan <strong>Google Gemini API Key (3.5)</strong> Anda untuk mengaktifkan analisis AI Vision botani & fitopatologi secara real-time. Kunci disimpan aman di <code class="bg-[#f0f4f1] px-1 rounded">localStorage</code> browser Anda.
+          Masukkan <strong>Google Gemini API Key</strong> Anda untuk mengaktifkan analisis AI Vision botani & fitopatologi. Kunci disimpan di <code class="bg-[#f0f4f1] px-1 rounded">localStorage</code> browser Anda.
         </p>
 
         <label class="block text-xs font-semibold text-[#2c3e34] mb-1.5">Gemini API Key</label>
@@ -316,21 +279,15 @@
   </div>
 
   <script>
-    // =========================================================================
-    // KONFIGURASI API KEY (Opsional: isi di sini jika ingin langsung aktif saat deploy)
-    // =========================================================================
-    const DEFAULT_GEMINI_API_KEY = ""; // Masukkan Gemini API Key 3.5 Anda di sini
+    const DEFAULT_GEMINI_API_KEY = "";
     const STORAGE_KEY_API = "florascan_gemini_api_key";
     const STORAGE_KEY_HISTORY = "florascan_scan_history_v1";
 
-    // State Aplikasi
     let currentStream = null;
-    let currentFacingMode = "environment"; // Default kamera belakang
+    let currentFacingMode = "environment";
     let torchEnabled = false;
     let isAnalyzing = false;
-    let lastCapturedBase64 = null;
 
-    // Elemen DOM
     const videoEl = document.getElementById("cameraFeed");
     const previewEl = document.getElementById("capturedPreview");
     const canvasEl = document.getElementById("captureCanvas");
@@ -344,9 +301,49 @@
     const floatingRescanBtn = document.getElementById("floatingRescanBtn");
     const bottomControls = document.getElementById("bottomControls");
 
-    // =========================================================================
-    // 1. INISIALISASI KAMERA (getUserMedia)
-    // =========================================================================
+    // Membersihkan teks berulang ("OK. OK. OK...") & membatasi panjang agar tidak meluber
+    function sanitizeText(raw, maxLen = 280) {
+      if (!raw || typeof raw !== "string") return "";
+      let text = raw.replace(/\s+/g, " ").trim();
+
+      // Potong jika ada pola token/kata pendek yang berulang terus menerus (misal "OK. OK. OK.")
+      const tokens = text.split(" ");
+      const cleanedTokens = [];
+      let repeatCount = 0;
+      for (const tok of tokens) {
+        const prev = cleanedTokens[cleanedTokens.length - 1];
+        if (prev && prev.toLowerCase() === tok.toLowerCase()) {
+          repeatCount++;
+          if (repeatCount >= 2) break;
+        } else {
+          repeatCount = 0;
+        }
+        cleanedTokens.push(tok);
+      }
+      text = cleanedTokens.join(" ").trim();
+
+      if (text.length > maxLen) {
+        text = text.slice(0, maxLen).replace(/\s+\S*$/, "") + "...";
+      }
+      return text;
+    }
+
+    function sanitizeList(arr, maxItems = 4, maxItemLen = 130) {
+      if (!Array.isArray(arr)) return [];
+      const seen = new Set();
+      const out = [];
+      for (const item of arr) {
+        const clean = sanitizeText(item, maxItemLen);
+        if (!clean) continue;
+        const key = clean.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push(clean);
+        if (out.length >= maxItems) break;
+      }
+      return out;
+    }
+
     async function startCamera() {
       stopCamera();
       fallbackEl.classList.add("hidden");
@@ -354,46 +351,39 @@
       videoEl.classList.remove("hidden");
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showCameraFallback("Browser Anda tidak mendukung akses kamera langsung atau halaman tidak dibuka melalui koneksi HTTPS.");
+        showCameraFallback("Browser tidak mendukung akses kamera atau belum menggunakan HTTPS.");
         return;
       }
 
       try {
-        const constraints = {
+        currentStream = await navigator.mediaDevices.getUserMedia({
           audio: false,
           video: {
             facingMode: { ideal: currentFacingMode },
-            width: { ideal: 1920 },
-            height: { ideal: 1080 }
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
           }
-        };
-
-        currentStream = await navigator.mediaDevices.getUserMedia(constraints);
+        });
         videoEl.srcObject = currentStream;
 
-        // Cek dukungan lampu kilat (torch)
         const track = currentStream.getVideoTracks()[0];
         if (track && typeof track.getCapabilities === "function") {
-          const capabilities = track.getCapabilities();
-          if (capabilities.torch) {
-            torchBtn.classList.remove("hidden");
-          } else {
-            torchBtn.classList.add("hidden");
-          }
+          const caps = track.getCapabilities();
+          torchBtn.classList.toggle("hidden", !caps.torch);
         }
       } catch (err) {
         console.warn("Gagal mengakses kamera:", err);
-        showCameraFallback("Izin kamera ditolak atau kamera tidak ditemukan. Anda tetap bisa memindai tanaman melalui tombol Galeri.");
+        showCameraFallback("Izin kamera ditolak atau tidak tersedia. Gunakan tombol Galeri untuk memilih foto daun/tanaman.");
       }
     }
 
     function stopCamera() {
       if (currentStream) {
-        currentStream.getTracks().forEach(track => track.stop());
+        currentStream.getTracks().forEach(t => t.stop());
         currentStream = null;
       }
       torchEnabled = false;
-      torchBtn.classList.remove("bg-amber-400/80", "text-black");
+      torchBtn.classList.remove("bg-amber-400", "text-black");
     }
 
     function showCameraFallback(message) {
@@ -410,39 +400,19 @@
       if (!currentStream) return;
       const track = currentStream.getVideoTracks()[0];
       if (!track) return;
-
       try {
         torchEnabled = !torchEnabled;
-        await track.applyConstraints({
-          advanced: [{ torch: torchEnabled }]
-        });
-        if (torchEnabled) {
-          torchBtn.classList.add("bg-amber-400", "text-black");
-          torchBtn.classList.remove("bg-black/45", "text-white");
-        } else {
-          torchBtn.classList.remove("bg-amber-400", "text-black");
-          torchBtn.classList.add("bg-black/45", "text-white");
-        }
+        await track.applyConstraints({ advanced: [{ torch: torchEnabled }] });
+        torchBtn.classList.toggle("bg-amber-400", torchEnabled);
+        torchBtn.classList.toggle("text-black", torchEnabled);
       } catch (err) {
         console.warn("Torch tidak didukung:", err);
       }
     }
 
-    // =========================================================================
-    // 2. PENGAMBILAN FOTO & UNGGAH GALERI
-    // =========================================================================
-    function capturePhoto() {
-      if (isAnalyzing) return;
-
-      if (!currentStream || videoEl.readyState < 2) {
-        triggerGallery();
-        return;
-      }
-
-      const maxDim = 1024;
-      let width = videoEl.videoWidth;
-      let height = videoEl.videoHeight;
-
+    function renderResizedDataUrl(sourceEl, srcW, srcH, maxDim = 768, quality = 0.78) {
+      let width = srcW;
+      let height = srcH;
       if (width > maxDim || height > maxDim) {
         if (width > height) {
           height = Math.round((height * maxDim) / width);
@@ -452,13 +422,20 @@
           height = maxDim;
         }
       }
-
       canvasEl.width = width;
       canvasEl.height = height;
       const ctx = canvasEl.getContext("2d");
-      ctx.drawImage(videoEl, 0, 0, width, height);
+      ctx.drawImage(sourceEl, 0, 0, width, height);
+      return canvasEl.toDataURL("image/jpeg", quality);
+    }
 
-      const dataUrl = canvasEl.toDataURL("image/jpeg", 0.86);
+    function capturePhoto() {
+      if (isAnalyzing) return;
+      if (!currentStream || videoEl.readyState < 2) {
+        triggerGallery();
+        return;
+      }
+      const dataUrl = renderResizedDataUrl(videoEl, videoEl.videoWidth, videoEl.videoHeight, 768, 0.78);
       processCapturedImage(dataUrl);
     }
 
@@ -475,27 +452,8 @@
       reader.onload = function (e) {
         const img = new Image();
         img.onload = function () {
-          const maxDim = 1024;
-          let width = img.width;
-          let height = img.height;
-
-          if (width > maxDim || height > maxDim) {
-            if (width > height) {
-              height = Math.round((height * maxDim) / width);
-              width = maxDim;
-            } else {
-              width = Math.round((width * maxDim) / height);
-              height = maxDim;
-            }
-          }
-
-          canvasEl.width = width;
-          canvasEl.height = height;
-          const ctx = canvasEl.getContext("2d");
-          ctx.drawImage(img, 0, 0, width, height);
-
-          const resizedDataUrl = canvasEl.toDataURL("image/jpeg", 0.86);
-          processCapturedImage(resizedDataUrl);
+          const resized = renderResizedDataUrl(img, img.width, img.height, 768, 0.78);
+          processCapturedImage(resized);
         };
         img.src = e.target.result;
       };
@@ -504,9 +462,6 @@
     }
 
     async function processCapturedImage(dataUrl) {
-      lastCapturedBase64 = dataUrl;
-
-      // Tampilkan pratinjau foto & nyalakan animasi scanning beam
       previewEl.src = dataUrl;
       previewEl.classList.remove("hidden");
       videoEl.classList.add("hidden");
@@ -514,7 +469,7 @@
 
       isAnalyzing = true;
       scanningEffects.classList.remove("hidden");
-      scannerPromptPill.textContent = "Menganalisis struktur daun & fitopatologi...";
+      scannerPromptPill.textContent = "Menganalisis tanaman & daun...";
       bottomControls.classList.add("opacity-40", "pointer-events-none");
 
       const apiKey = getEffectiveApiKey();
@@ -523,24 +478,80 @@
         openApiModal();
         showResultSheet({
           is_plant: false,
-          validation_message: "Gemini API Key 3.5 belum diisi. Silakan masukkan API Key Anda pada jendela pengaturan untuk mulai memindai tanaman."
+          validation_message: "Gemini API Key belum diisi. Masukkan API Key pada menu pengaturan untuk mulai memindai."
         }, dataUrl, false);
         return;
       }
 
       try {
         const base64Data = dataUrl.split(",")[1];
-        const analysisResult = await analyzePlantWithGemini(base64Data, apiKey);
+        const rawResult = await analyzePlantWithGemini(base64Data, apiKey);
+        const normalized = normalizeAnalysisResult(rawResult);
         stopScanningVisuals();
-        showResultSheet(analysisResult, dataUrl, true);
+        showResultSheet(normalized, dataUrl, normalized.is_plant === true);
       } catch (error) {
         console.error("Kesalahan analisis AI:", error);
         stopScanningVisuals();
         showResultSheet({
           is_plant: false,
-          validation_message: `Terjadi kendala saat menghubungi Gemini AI: ${error.message}. Pastikan API Key valid dan koneksi internet stabil.`
+          validation_message: `Gagal menganalisis gambar (${sanitizeText(error.message, 120)}). Periksa koneksi internet dan Gemini API Key Anda.`
         }, dataUrl, false);
       }
+    }
+
+    function normalizeAnalysisResult(raw) {
+      const commonName = sanitizeText(raw?.common_name, 80);
+      const scientificName = sanitizeText(raw?.scientific_name, 90);
+      const family = sanitizeText(raw?.family, 70);
+      const isPlant = Boolean(raw?.is_plant) && Boolean(commonName || scientificName);
+
+      if (!isPlant) {
+        return {
+          is_plant: false,
+          validation_message: sanitizeText(
+            raw?.validation_message,
+            220
+          ) || "Gambar tidak menampakkan daun atau tanaman secara jelas. Arahkan kamera lebih dekat ke bagian daun/tanaman dengan cahaya cukup."
+        };
+      }
+
+      let rawStatus = sanitizeText(raw?.health_status, 40);
+      let healthStatus = "Sehat";
+      if (/infeksi|penyakit|hama|busuk|jamur|bercak/i.test(rawStatus)) {
+        healthStatus = "Terinfeksi";
+      } else if (/kurang|stres|layu|kuning|defisiensi/i.test(rawStatus)) {
+        healthStatus = "Kurang Sehat";
+      } else if (/sehat/i.test(rawStatus)) {
+        healthStatus = "Sehat";
+      }
+
+      const confidence = Math.min(99, Math.max(45, Number(raw?.confidence_score) || 88));
+      const diseaseName = sanitizeText(raw?.disease_name, 100) || (healthStatus === "Sehat" ? "Tidak ada penyakit terdeteksi" : "Perlu pemeriksaan lanjutan");
+      const visibleSymptoms = sanitizeText(raw?.visible_symptoms, 220) || (healthStatus === "Sehat" ? "Warna dan permukaan daun tampak segar merata." : "Terdapat perubahan warna atau tekstur pada daun.");
+      const treatmentSteps = sanitizeList(raw?.treatment_steps, 3, 130);
+      const benefits = sanitizeList(raw?.benefits, 4, 120);
+
+      return {
+        is_plant: true,
+        common_name: commonName,
+        scientific_name: scientificName || "Spesies belum dipastikan",
+        family: family || "Famili botani belum dipastikan",
+        confidence_score: confidence,
+        health_status: healthStatus,
+        disease_name: diseaseName,
+        visible_symptoms: visibleSymptoms,
+        treatment_steps: treatmentSteps.length ? treatmentSteps : [
+          healthStatus === "Sehat"
+            ? "Pertahankan penyiraman teratur dan hindari genangan air."
+            : "Pangkas bagian daun yang rusak dan jauhkan dari tanaman sehat."
+        ],
+        benefits: benefits.length ? benefits : ["Tanaman hias dan penghijauan lingkungan"],
+        care_guide: {
+          sunlight: sanitizeText(raw?.care_guide?.sunlight, 110) || "Cahaya terang tidak langsung hingga sedang",
+          watering: sanitizeText(raw?.care_guide?.watering, 110) || "Siram saat lapisan atas media mulai mengering",
+          soil_media: sanitizeText(raw?.care_guide?.soil_media, 110) || "Campuran tanah gembur, kompos, dan drainase baik"
+        }
+      };
     }
 
     function stopScanningVisuals() {
@@ -562,18 +573,13 @@
       }
     }
 
-    // =========================================================================
-    // 3. INTEGRASI GEMINI AI VISION (BOTANI & FITOPATOLOGI)
-    // =========================================================================
     async function analyzePlantWithGemini(base64Image, apiKey) {
-      const systemInstruction = `Anda adalah ahli botani taksonomi dan fitopatologi (ahli penyakit tanaman) berakurasi tinggi.
-Tugas Anda adalah menganalisis gambar yang diberikan pengguna dengan aturan ketat berikut:
-1. VALIDASI OBJEK: Periksa apakah gambar benar-benar menampilkan tanaman, daun, bunga, batang, atau bagian tumbuhan yang cukup jelas untuk diidentifikasi. Jika gambar berisi wajah manusia, hewan, benda mati, ruangan, atau terlalu buram/gelap, setel "is_plant": false dan berikan pesan sopan pada "validation_message" agar pengguna memotret ulang bagian daun atau tanaman dengan pencahayaan jelas.
-2. IDENTIFIKASI TAKSONOMI: Jika gambar adalah tanaman ("is_plant": true), identifikasi nama umum dalam Bahasa Indonesia, nama ilmiah (Latin), famili tumbuhan, dan perkiraan tingkat keyakinan (confidence_score dalam angka 0-100).
-3. DIAGNOSIS FITOPATOLOGI (KESEHATAN DAUN): Periksa kondisi fisik daun/tanaman secara teliti (bercak daun, klorosis/menguning, nekrosis, embun tepung, karat daun, serangan kutu/ulat, layu, atau sehat segar). Tentukan status kesehatan: "Sehat", "Kurang Sehat", atau "Terinfeksi". Jika ada penyakit atau hama, jelaskan nama penyakit/hamanya, gejala visual yang tampak di foto, serta langkah penanganan praktis dan organik/kimiawi yang aman. Jika sehat, berikan apresiasi kondisi daun dan tips pencegahan.
-4. MANFAAT & KEGUNAAN: Sebutkan 3-5 poin manfaat nyata tanaman tersebut (kesehatan/herbal, ekologis/penyerap polutan, kuliner, atau estetika/hias).
-5. PANDUAN PERAWATAN SINGKAT: Jelaskan kebutuhan cahaya matahari, frekuensi penyiraman, dan jenis media tanam yang ideal.
-Selalu jawab dalam Bahasa Indonesia yang informatif, akurat, dan terstruktur sesuai skema JSON.`;
+      const systemInstruction = `Kamu adalah asisten botani dan fitopatologi tanaman. Jawab SELALU dalam Bahasa Indonesia yang singkat, jelas, dan padat (maksimal 1-2 kalimat per bagian, tanpa pengulangan kata/frasa).
+Aturan ketat:
+1. Jika gambar bukan tanaman/daun atau terlalu buram/gelap, set "is_plant": false dan isi "validation_message" dengan ajakan memotret ulang daun/tanaman dengan jelas.
+2. Jika gambar adalah tanaman/daun, set "is_plant": true dan isi "common_name" (nama umum Indonesia), "scientific_name" (nama Latin), "family" (famili tumbuhan), serta "confidence_score" (angka 1-100).
+3. Untuk kesehatan daun, pilih "health_status": "Sehat", "Kurang Sehat", atau "Terinfeksi". Isi "disease_name", "visible_symptoms" secara ringkas (maksimal 2 kalimat), dan 2-3 poin "treatment_steps" singkat.
+4. Isi 2-4 poin "benefits" singkat dan "care_guide" (sunlight, watering, soil_media) masing-masing 1 kalimat pendek.`;
 
       const responseSchema = {
         type: "OBJECT",
@@ -584,20 +590,11 @@ Selalu jawab dalam Bahasa Indonesia yang informatif, akurat, dan terstruktur ses
           scientific_name: { type: "STRING" },
           family: { type: "STRING" },
           confidence_score: { type: "INTEGER" },
-          health_status: {
-            type: "STRING",
-            description: "Pilih salah satu: Sehat, Kurang Sehat, atau Terinfeksi"
-          },
+          health_status: { type: "STRING" },
           disease_name: { type: "STRING" },
           visible_symptoms: { type: "STRING" },
-          treatment_steps: {
-            type: "ARRAY",
-            items: { type: "STRING" }
-          },
-          benefits: {
-            type: "ARRAY",
-            items: { type: "STRING" }
-          },
+          treatment_steps: { type: "ARRAY", items: { type: "STRING" } },
+          benefits: { type: "ARRAY", items: { type: "STRING" } },
           care_guide: {
             type: "OBJECT",
             properties: {
@@ -611,7 +608,7 @@ Selalu jawab dalam Bahasa Indonesia yang informatif, akurat, dan terstruktur ses
         required: ["is_plant"]
       };
 
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
 
       const payload = {
         systemInstruction: {
@@ -621,7 +618,7 @@ Selalu jawab dalam Bahasa Indonesia yang informatif, akurat, dan terstruktur ses
           {
             role: "user",
             parts: [
-              { text: "Analisis gambar tanaman ini secara lengkap dalam format JSON sesuai skema." },
+              { text: "Identifikasi tanaman, status kesehatan daun, manfaat, dan perawatan singkatnya dalam JSON." },
               {
                 inlineData: {
                   mimeType: "image/jpeg",
@@ -632,7 +629,8 @@ Selalu jawab dalam Bahasa Indonesia yang informatif, akurat, dan terstruktur ses
           }
         ],
         generationConfig: {
-          temperature: 0.2,
+          temperature: 0.1,
+          maxOutputTokens: 900,
           responseMimeType: "application/json",
           responseSchema: responseSchema
         }
@@ -646,21 +644,18 @@ Selalu jawab dalam Bahasa Indonesia yang informatif, akurat, dan terstruktur ses
 
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        throw new Error(errData?.error?.message || `HTTP Error ${res.status}`);
+        throw new Error(errData?.error?.message || `HTTP ${res.status}`);
       }
 
       const data = await res.json();
       const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
       if (!rawText) {
-        throw new Error("Respons kosong dari model AI.");
+        throw new Error("Respons kosong dari AI");
       }
 
       return JSON.parse(rawText);
     }
 
-    // =========================================================================
-    // 4. TAMPILAN HASIL (DRAGGABLE BOTTOM SHEET)
-    // =========================================================================
     function showResultSheet(result, imageDataUrl, shouldSaveToHistory) {
       if (!result || result.is_plant === false) {
         sheetContent.innerHTML = `
@@ -670,9 +665,9 @@ Selalu jawab dalam Bahasa Indonesia yang informatif, akurat, dan terstruktur ses
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
               </svg>
             </div>
-            <h3 class="text-base font-bold text-amber-950">Objek Tanaman Tidak Terdeteksi</h3>
+            <h3 class="text-base font-bold text-amber-950">Foto Bukan Tanaman / Kurang Jelas</h3>
             <p class="text-sm text-amber-900/85 leading-relaxed">
-              ${escapeHtml(result?.validation_message || "Pastikan kamera diarahkan langsung ke bagian daun, bunga, atau tanaman dengan pencahayaan yang cukup dan fokus yang jelas.")}
+              ${escapeHtml(result?.validation_message || "Silakan arahkan kamera langsung ke daun atau tanaman yang jelas.")}
             </p>
             <button onclick="resetToCamera()" class="mt-2 w-full py-3 rounded-xl bg-[#476653] hover:bg-[#385242] text-white text-sm font-semibold shadow-sm transition">
               Potret Ulang Daun / Tanaman
@@ -683,23 +678,21 @@ Selalu jawab dalam Bahasa Indonesia yang informatif, akurat, dan terstruktur ses
         return;
       }
 
-      // Tentukan warna badge status kesehatan
-      const status = (result.health_status || "Sehat").trim();
+      const status = result.health_status || "Sehat";
       let badgeClasses = "bg-emerald-100 text-emerald-800 border-emerald-200";
       let dotClass = "bg-emerald-500";
       let cardBgClass = "bg-emerald-50/70 border-emerald-200/80";
 
-      if (status.toLowerCase().includes("infeksi")) {
+      if (status === "Terinfeksi") {
         badgeClasses = "bg-rose-100 text-rose-800 border-rose-200";
         dotClass = "bg-rose-500";
         cardBgClass = "bg-rose-50/70 border-rose-200/80";
-      } else if (status.toLowerCase().includes("kurang")) {
+      } else if (status === "Kurang Sehat") {
         badgeClasses = "bg-amber-100 text-amber-800 border-amber-200";
         dotClass = "bg-amber-500";
         cardBgClass = "bg-amber-50/70 border-amber-200/80";
       }
 
-      const confidence = Math.min(100, Math.max(0, Number(result.confidence_score) || 90));
       const treatmentsHtml = (result.treatment_steps || [])
         .map(step => `<li class="flex items-start gap-2"><span class="text-[#476653] font-bold mt-0.5">•</span><span>${escapeHtml(step)}</span></li>`)
         .join("");
@@ -714,24 +707,22 @@ Selalu jawab dalam Bahasa Indonesia yang informatif, akurat, dan terstruktur ses
         .join("");
 
       sheetContent.innerHTML = `
-        <!-- 1. KARTU IDENTITAS TANAMAN -->
         <div class="bg-white rounded-2xl p-4 border border-[#dfeae3] shadow-sm">
           <div class="flex items-start justify-between gap-3">
             <div>
               <span class="inline-block text-[11px] font-semibold uppercase tracking-wider text-[#5c7a68] bg-[#edf4ef] px-2.5 py-0.5 rounded-full mb-1.5">
-                Famili ${escapeHtml(result.family || "Tidak diketahui")}
+                Famili ${escapeHtml(result.family)}
               </span>
-              <h2 class="text-xl font-bold text-[#18261f] leading-tight">${escapeHtml(result.common_name || "Tanaman Teridentifikasi")}</h2>
-              <p class="text-sm italic text-[#546b5e] mt-0.5">${escapeHtml(result.scientific_name || "")}</p>
+              <h2 class="text-xl font-bold text-[#18261f] leading-tight">${escapeHtml(result.common_name)}</h2>
+              <p class="text-sm italic text-[#546b5e] mt-0.5">${escapeHtml(result.scientific_name)}</p>
             </div>
             <div class="text-right shrink-0">
               <div class="text-xs text-[#61786b] font-medium">Akurasi AI</div>
-              <div class="text-lg font-bold text-[#3c5947]">${confidence}%</div>
+              <div class="text-lg font-bold text-[#3c5947]">${result.confidence_score}%</div>
             </div>
           </div>
         </div>
 
-        <!-- 2. KARTU STATUS KESEHATAN & FITOPATOLOGI -->
         <div class="rounded-2xl p-4 border ${cardBgClass} space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-sm font-bold text-[#1c2822]">Status Kesehatan Daun</h3>
@@ -741,14 +732,14 @@ Selalu jawab dalam Bahasa Indonesia yang informatif, akurat, dan terstruktur ses
             </span>
           </div>
 
-          <div class="text-xs sm:text-sm text-[#26382f]">
-            <p class="font-semibold text-[#18261f]">Diagnosis: ${escapeHtml(result.disease_name || "Daun tampak sehat dan normal")}</p>
-            ${result.visible_symptoms ? `<p class="mt-1 text-[#43594d] leading-relaxed"><strong>Gejala teramati:</strong> ${escapeHtml(result.visible_symptoms)}</p>` : ""}
+          <div class="text-xs sm:text-sm text-[#26382f] space-y-1">
+            <p class="font-semibold text-[#18261f]">Kondisi: ${escapeHtml(result.disease_name)}</p>
+            <p class="text-[#43594d] leading-relaxed">${escapeHtml(result.visible_symptoms)}</p>
           </div>
 
           ${treatmentsHtml ? `
             <div class="pt-2 border-t border-black/5">
-              <p class="text-xs font-bold uppercase tracking-wider text-[#3c5947] mb-1.5">Langkah Penanganan & Perawatan:</p>
+              <p class="text-xs font-bold uppercase tracking-wider text-[#3c5947] mb-1.5">Langkah Penanganan:</p>
               <ul class="space-y-1 text-xs sm:text-sm text-[#26382f] leading-relaxed">
                 ${treatmentsHtml}
               </ul>
@@ -756,42 +747,30 @@ Selalu jawab dalam Bahasa Indonesia yang informatif, akurat, dan terstruktur ses
           ` : ""}
         </div>
 
-        <!-- 3. MANFAAT & KEGUNAAN -->
         <div class="bg-white rounded-2xl p-4 border border-[#dfeae3] shadow-sm space-y-2.5">
-          <h3 class="text-sm font-bold text-[#1c2822] flex items-center gap-2">
-            <span class="w-6 h-6 rounded-lg bg-[#e6efe9] text-[#476653] flex items-center justify-center text-xs">🌿</span>
-            Manfaat & Kegunaan Tanaman
-          </h3>
-          <div class="space-y-2">
-            ${benefitsHtml || `<p class="text-xs text-[#61786b]">Informasi manfaat belum tersedia.</p>`}
-          </div>
+          <h3 class="text-sm font-bold text-[#1c2822]">🌿 Manfaat & Kegunaan</h3>
+          <div class="space-y-2">${benefitsHtml}</div>
         </div>
 
-        <!-- 4. PANDUAN PERAWATAN SINGKAT -->
         <div class="bg-white rounded-2xl p-4 border border-[#dfeae3] shadow-sm space-y-3">
           <h3 class="text-sm font-bold text-[#1c2822]">Panduan Perawatan Singkat</h3>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div class="p-3 rounded-xl bg-[#f7faf8] border border-[#e5eee8]">
               <div class="text-[11px] font-bold uppercase text-[#5c7a68] mb-1">☀️ Cahaya</div>
-              <p class="text-xs text-[#24352c] leading-relaxed">${escapeHtml(result.care_guide?.sunlight || "-")}</p>
+              <p class="text-xs text-[#24352c] leading-relaxed">${escapeHtml(result.care_guide.sunlight)}</p>
             </div>
             <div class="p-3 rounded-xl bg-[#f7faf8] border border-[#e5eee8]">
               <div class="text-[11px] font-bold uppercase text-[#5c7a68] mb-1">💧 Penyiraman</div>
-              <p class="text-xs text-[#24352c] leading-relaxed">${escapeHtml(result.care_guide?.watering || "-")}</p>
+              <p class="text-xs text-[#24352c] leading-relaxed">${escapeHtml(result.care_guide.watering)}</p>
             </div>
             <div class="p-3 rounded-xl bg-[#f7faf8] border border-[#e5eee8]">
               <div class="text-[11px] font-bold uppercase text-[#5c7a68] mb-1">🌱 Media Tanam</div>
-              <p class="text-xs text-[#24352c] leading-relaxed">${escapeHtml(result.care_guide?.soil_media || "-")}</p>
+              <p class="text-xs text-[#24352c] leading-relaxed">${escapeHtml(result.care_guide.soil_media)}</p>
             </div>
           </div>
         </div>
 
-        <!-- TOMBOL AKSI BAWAH -->
-        <button onclick="resetToCamera()" class="w-full py-3.5 rounded-2xl bg-[#476653] hover:bg-[#385242] text-white text-sm font-semibold shadow-md transition flex items-center justify-center gap-2">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
-          </svg>
+        <button onclick="resetToCamera()" class="w-full py-3.5 rounded-2xl bg-[#476653] hover:bg-[#385242] text-white text-sm font-semibold shadow-md transition">
           Pindai Tanaman Lainnya
         </button>
       `;
@@ -813,7 +792,6 @@ Selalu jawab dalam Bahasa Indonesia yang informatif, akurat, dan terstruktur ses
       bottomSheet.classList.add("translate-y-full");
     }
 
-    // Interaksi Geser (Drag) pada Handle Bottom Sheet
     (function initBottomSheetDrag() {
       const handle = document.getElementById("sheetDragHandle");
       let startY = 0;
@@ -860,10 +838,7 @@ Selalu jawab dalam Bahasa Indonesia yang informatif, akurat, dan terstruktur ses
       window.addEventListener("mouseup", onEnd);
     })();
 
-    // =========================================================================
-    // 5. RIWAYAT PEMINDAIAN (LOCALSTORAGE DENGAN THUMBNAIL TERKOMPRESI)
-    // =========================================================================
-    function createThumbnail(dataUrl, maxWidth = 180) {
+    function createThumbnail(dataUrl, maxWidth = 160) {
       return new Promise(resolve => {
         const img = new Image();
         img.onload = () => {
@@ -882,9 +857,9 @@ Selalu jawab dalam Bahasa Indonesia yang informatif, akurat, dan terstruktur ses
 
     async function saveScanToHistory(result, imageDataUrl) {
       try {
-        const thumbnail = await createThumbnail(imageDataUrl, 180);
+        const thumbnail = await createThumbnail(imageDataUrl, 160);
         const history = getScanHistory();
-        const entry = {
+        history.unshift({
           id: Date.now(),
           timestamp: new Date().toLocaleString("id-ID", {
             day: "2-digit",
@@ -895,11 +870,8 @@ Selalu jawab dalam Bahasa Indonesia yang informatif, akurat, dan terstruktur ses
           }),
           thumbnail,
           result
-        };
-        history.unshift(entry);
-        // Batasi maksimal 25 riwayat terbaru agar localStorage tetap ringan
-        const trimmed = history.slice(0, 25);
-        localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(trimmed));
+        });
+        localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(history.slice(0, 25)));
         updateHistoryBadge();
       } catch (err) {
         console.warn("Gagal menyimpan riwayat:", err);
@@ -933,16 +905,16 @@ Selalu jawab dalam Bahasa Indonesia yang informatif, akurat, dan terstruktur ses
         listEl.innerHTML = `
           <div class="py-12 text-center text-[#61786b]">
             <p class="text-sm font-semibold mb-1">Belum ada riwayat pemindaian</p>
-            <p class="text-xs">Foto daun atau tanaman untuk mulai menyimpan hasil analisis.</p>
+            <p class="text-xs">Foto daun atau tanaman untuk menyimpan hasil analisis.</p>
           </div>
         `;
       } else {
         listEl.innerHTML = history.map(item => {
           const r = item.result || {};
           const status = r.health_status || "Sehat";
-          const statusColor = status.toLowerCase().includes("infeksi")
+          const statusColor = status === "Terinfeksi"
             ? "text-rose-700 bg-rose-100"
-            : status.toLowerCase().includes("kurang")
+            : status === "Kurang Sehat"
             ? "text-amber-700 bg-amber-100"
             : "text-emerald-700 bg-emerald-100";
 
@@ -957,9 +929,7 @@ Selalu jawab dalam Bahasa Indonesia yang informatif, akurat, dan terstruktur ses
                 <p class="text-xs italic text-[#5c7a68] truncate">${escapeHtml(r.scientific_name || "")}</p>
                 <p class="text-[11px] text-[#7c9185] mt-1">${escapeHtml(item.timestamp)}</p>
               </div>
-              <button onclick="deleteHistoryItem(event, ${item.id})" title="Hapus" class="p-2 text-[#8ba094] hover:text-rose-600 transition">
-                ✕
-              </button>
+              <button onclick="deleteHistoryItem(event, ${item.id})" title="Hapus" class="p-2 text-[#8ba094] hover:text-rose-600 transition">✕</button>
             </div>
           `;
         }).join("");
@@ -997,9 +967,6 @@ Selalu jawab dalam Bahasa Indonesia yang informatif, akurat, dan terstruktur ses
       openHistoryModal();
     }
 
-    // =========================================================================
-    // 6. PENGATURAN API KEY
-    // =========================================================================
     function getEffectiveApiKey() {
       return (localStorage.getItem(STORAGE_KEY_API) || DEFAULT_GEMINI_API_KEY || "").trim();
     }
@@ -1044,9 +1011,6 @@ Selalu jawab dalam Bahasa Indonesia yang informatif, akurat, dan terstruktur ses
         .replace(/'/g, "&#039;");
     }
 
-    // =========================================================================
-    // STARTUP
-    // =========================================================================
     window.addEventListener("DOMContentLoaded", () => {
       updateApiIndicator();
       updateHistoryBadge();
@@ -1054,4 +1018,4 @@ Selalu jawab dalam Bahasa Indonesia yang informatif, akurat, dan terstruktur ses
     });
   </script>
 </body>
-  </html>
+</html>
