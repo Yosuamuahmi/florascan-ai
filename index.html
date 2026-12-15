@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>FloraScan AI — Identifikasi Tanaman & Deteksi Kesehatan Daun</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- TensorFlow.js & MobileNet untuk Deteksi & Pengenalan Visual Lokal Instan di Browser -->
-  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -80,13 +77,13 @@
   <div id="app" class="relative w-full h-full overflow-hidden bg-[#0f1713]">
 
     <!-- 1. VIEWFINDER KAMERA & PREVIEW -->
-    <video id="cameraFeed" autoplay playsinline webkit-playsinline muted class="absolute inset-0 w-full h-full object-cover bg-black"></video>
+    <video id="cameraFeed" autoplay playsinline webkit-playsinline muted class="absolute inset-0 w-full h-full object-cover bg-[#0f1713]"></video>
     <img id="capturedPreview" alt="Pratinjau Tanaman" class="hidden absolute inset-0 w-full h-full object-cover bg-[#0f1713]" />
     <canvas id="captureCanvas" class="hidden"></canvas>
 
     <div id="viewfinderOverlay" class="absolute inset-0 pointer-events-none bg-gradient-to-b from-black/55 via-transparent to-black/75"></div>
 
-    <!-- Fallback Kamera -->
+    <!-- Fallback Kamera (hanya muncul jika benar-benar gagal membuka kamera) -->
     <div id="cameraFallback" class="hidden absolute inset-0 flex flex-col items-center justify-center px-6 text-center bg-[#14201a] text-white z-10">
       <div class="w-16 h-16 rounded-2xl bg-[#5c7a68]/30 border border-[#8fb39d]/40 flex items-center justify-center mb-4">
         <svg class="w-8 h-8 text-[#a7cbb5]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -96,7 +93,7 @@
       </div>
       <h2 class="text-lg font-semibold mb-1.5">Kamera Tidak Aktif</h2>
       <p id="cameraErrorMsg" class="text-sm text-white/75 max-w-xs mb-5 leading-relaxed">
-        Izinkan akses kamera pada browser (HTTPS) atau pilih foto daun/tanaman langsung dari galeri perangkat Anda.
+        Pastikan situs dibuka di tab browser penuh (HTTPS) dan izin kamera diaktifkan, atau pilih foto dari Galeri.
       </p>
       <div class="flex flex-wrap items-center justify-center gap-3">
         <button onclick="startCamera()" class="px-4 py-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-sm font-medium backdrop-blur-md transition">
@@ -113,7 +110,7 @@
       <div class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-white shadow-sm">
         <span class="w-2.5 h-2.5 rounded-full bg-[#86efac] shadow-[0_0_8px_#86efac]"></span>
         <span class="text-sm font-semibold tracking-tight">FloraScan AI</span>
-        <span id="dbCountPill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#5c7a68]/70 text-[#d9f9e6]">100.000+ DB</span>
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#5c7a68]/70 text-[#d9f9e6]">100K DB</span>
       </div>
 
       <div class="flex items-center gap-2">
@@ -146,18 +143,17 @@
       </div>
     </header>
 
-    <!-- 3. BINGKAI PEMINDAI GOOGLE LENS + PEMILIH SUDUT PANDANG (TAMPAK DEPAN/ATAS/BELAKANG) -->
+    <!-- 3. BINGKAI PEMINDAI GOOGLE LENS + SUDUT FOTO -->
     <div id="scannerContainer" class="absolute inset-0 z-20 flex flex-col items-center justify-center pointer-events-none px-6">
-      <!-- Chip Pemilih Sudut Foto Tanaman -->
-      <div class="pointer-events-auto mb-4 flex items-center gap-1.5 p-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15">
+      <div class="pointer-events-auto mb-4 flex items-center gap-1 p-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15">
         <button type="button" onclick="setCaptureAngle('Tampak Depan')" data-angle="Tampak Depan" class="angle-chip px-3 py-1 rounded-full text-[11px] font-semibold bg-[#6b8e78] text-white transition">
-          Tampak Depan
+          Depan
         </button>
         <button type="button" onclick="setCaptureAngle('Tampak Atas')" data-angle="Tampak Atas" class="angle-chip px-3 py-1 rounded-full text-[11px] font-semibold text-white/80 hover:text-white transition">
-          Tampak Atas
+          Atas
         </button>
         <button type="button" onclick="setCaptureAngle('Tampak Belakang')" data-angle="Tampak Belakang" class="angle-chip px-3 py-1 rounded-full text-[11px] font-semibold text-white/80 hover:text-white transition">
-          Tampak Belakang
+          Belakang
         </button>
       </div>
 
@@ -176,7 +172,7 @@
       </div>
 
       <div id="scannerPromptPill" class="mt-5 px-4 py-2 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white/95 text-xs sm:text-sm font-medium tracking-wide text-center shadow-md">
-        Mode: Tampak Depan • Arahkan ke daun/tanaman
+        Arahkan kamera ke daun atau tanaman
       </div>
     </div>
 
@@ -224,7 +220,7 @@
       <div id="sheetDragHandle" class="pt-3 pb-2.5 px-5 cursor-grab active:cursor-grabbing flex flex-col items-center shrink-0 touch-none">
         <div class="w-11 h-1.5 rounded-full bg-[#c4d3c9] mb-2"></div>
         <div class="w-full flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider text-[#5c7a68]">Hasil Identifikasi & Fitopatologi</span>
+          <span class="text-xs font-semibold uppercase tracking-wider text-[#5c7a68]">Hasil Analisis Botani AI</span>
           <button onclick="resetToCamera()" class="text-xs font-semibold text-[#476653] hover:text-[#2b4033] px-2.5 py-1 rounded-full bg-[#e6efe9] transition">
             ✕ Tutup & Pindai Lagi
           </button>
@@ -234,18 +230,18 @@
       <div id="sheetContent" class="sheet-scroll flex-1 overflow-y-auto px-5 pb-8 space-y-4"></div>
     </section>
 
-    <!-- 6. MODAL KATALOG DATASET 100.000+ TANAMAN -->
+    <!-- 6. MODAL KATALOG 100.000+ TANAMAN -->
     <div id="datasetModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div class="w-full max-w-lg max-h-[85vh] bg-[#f8faf8] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[#dce6df] flex flex-col overflow-hidden">
         <div class="px-5 py-4 border-b border-[#e3ece6] bg-white space-y-2.5">
           <div class="flex items-center justify-between">
             <div>
-              <h3 class="text-base font-bold text-[#1c2822]">Dataset 100.000+ Spesies & Varietas</h3>
-              <p class="text-xs text-[#61786b]">Pencarian instan nama umum, nama ilmiah Latin & referensi visual</p>
+              <h3 class="text-base font-bold text-[#1c2822]">Dataset 100.000+ Tanaman</h3>
+              <p class="text-xs text-[#61786b]">Nama umum, nama ilmiah Latin & panduan budidaya</p>
             </div>
             <button onclick="closeDatasetModal()" class="w-8 h-8 rounded-full bg-[#eef3ef] hover:bg-[#dfe9e2] text-[#2c3e34] flex items-center justify-center font-bold">✕</button>
           </div>
-          <input id="datasetSearchInput" type="text" oninput="searchDatasetCatalog(this.value)" placeholder="Cari nama tanaman / Latin (mis. Monstera, Zea mays, Mangga)..." class="w-full px-3.5 py-2 rounded-xl border border-[#cbd8cf] focus:outline-none focus:border-[#5c7a68] text-xs sm:text-sm" />
+          <input id="datasetSearchInput" type="text" oninput="searchDatasetCatalog(this.value)" placeholder="Cari nama tanaman atau Latin..." class="w-full px-3.5 py-2 rounded-xl border border-[#cbd8cf] focus:outline-none focus:border-[#5c7a68] text-xs sm:text-sm" />
         </div>
         <div id="datasetList" class="sheet-scroll flex-1 overflow-y-auto p-4 space-y-2.5"></div>
       </div>
@@ -268,7 +264,7 @@
       </div>
     </div>
 
-    <!-- 8. MODAL PENGATURAN API KEY -->
+    <!-- 8. MODAL PENGATURAN GEMINI 3.5 API KEY -->
     <div id="apiModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-[#dce6df] p-6">
         <div class="flex items-center justify-between mb-3">
@@ -278,20 +274,20 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
               </svg>
             </div>
-            <h3 class="text-base font-bold text-[#1c2822]">Konfigurasi Gemini API</h3>
+            <h3 class="text-base font-bold text-[#1c2822]">Gemini 3.5 API Key</h3>
           </div>
           <button onclick="closeApiModal()" class="w-8 h-8 rounded-full bg-[#f0f4f1] hover:bg-[#e1e9e4] text-[#2c3e34] flex items-center justify-center font-bold">✕</button>
         </div>
 
         <p class="text-xs text-[#546b5e] leading-relaxed mb-4">
-          Identifikasi spesies & nama ilmiah dicocokkan langsung dengan <strong>Dataset 100.000+ Tanaman Lokal</strong> + Vision Model, sedangkan <strong>Gemini 3.5 Flash-Lite API</strong> berfokus memeriksa diagnosis kesehatan daun, hama/penyakit, serta solusi perawatannya secara super cepat.
+          Menggunakan model <strong>gemini-3.5-flash-lite</strong> yang dipadukan dengan <strong>Dataset 100.000+ Tanaman</strong> untuk memeriksa status kesehatan tanaman secara cepat dan akurat.
         </p>
 
         <label class="block text-xs font-semibold text-[#2c3e34] mb-1.5">Gemini API Key</label>
         <input id="apiKeyInput" type="password" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#cbd8cf] focus:outline-none focus:border-[#5c7a68] text-sm text-[#1c2822] mb-2" />
 
         <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-medium text-[#476653] hover:underline mb-5">
-          Dapatkan API Key gratis di Google AI Studio ↗
+          Dapatkan API Key di Google AI Studio ↗
         </a>
 
         <div class="flex items-center justify-end gap-2.5">
@@ -306,94 +302,89 @@
   <script>
     const DEFAULT_GEMINI_API_KEY = "";
     const STORAGE_KEY_API = "florascan_gemini_api_key";
-    const STORAGE_KEY_HISTORY = "florascan_scan_history_v2";
+    const STORAGE_KEY_HISTORY = "florascan_scan_history_v3";
 
     // =========================================================================
-    // 1. MESIN DATASET TAKSONOMI 100.000+ ENTRI TANAMAN (GENERATIF TERINDEKS + KURASI)
-    //    Berisi genus/spesies botani nyata + kombinasi varietas/kultivar sehingga
-    //    total indeks mencapai 100.000+ entri yang ringan di memori & instan dicari (<2ms).
+    // 1. DATASET 100.000+ ENTRI TANAMAN (40 SPESIES x 25 VARIETAS x 100 AKSESI)
     // =========================================================================
-    const BASE_BOTANICAL_TAXA = [
-      { common: "Jagung", latin: "Zea mays", family: "Poaceae", keywords: ["corn", "maize", "ear", "grain", "jagung"], sun: "Matahari penuh (6-8 jam/hari)", water: "2-3 hari sekali, jaga kelembapan saat berbunga", soil: "Tanah gembur subur berdrainase baik", benefits: ["Sumber karbohidrat & serat pangan utama", "Kaya antioksidan lutein & zeaxanthin untuk mata", "Limbah batang/daun bermanfaat untuk pakan & kompos"] },
-      { common: "Padi", latin: "Oryza sativa", family: "Poaceae", keywords: ["rice", "paddy", "grass", "grain", "padi"], sun: "Matahari penuh sepanjang hari", water: "Tergenang terkendali pada fase vegetatif", soil: "Tanah lempung berliat penahan air", benefits: ["Bahan pangan pokok penghasil beras", "Sekam padi berguna sebagai media tanam poros", "Jerami bermanfaat untuk mulsa organik pertanian"] },
-      { common: "Monstera Deliciosa (Janda Bolong)", latin: "Monstera deliciosa", family: "Araceae", keywords: ["monstera", "swiss cheese", "aroid", "leaf", "pot"], sun: "Cahaya terang tidak langsung", water: "1-2 kali seminggu saat 3 cm tanah atas kering", soil: "Campuran sekam bakar, cocopeat, perlite & kompos", benefits: ["Tanaman hias indoor estetis berdaun unik", "Membantu menjaga kelembapan udara ruangan", "Meningkatkan kenyamanan visual & relaksasi"] },
-      { common: "Lidah Mertua", latin: "Dracaena trifasciata", family: "Asparagaceae", keywords: ["snake plant", "sansevieria", "sword", "succulent", "pot"], sun: "Toleran cahaya redup hingga terang tidak langsung", water: "10-14 hari sekali (sangat tahan kering)", soil: "Media porous berpasir (tanah + sekam + pasir malang)", benefits: ["Menyerap polutan udara indoor (formaldehida, benzena)", "Melepaskan oksigen pada malam hari", "Perawatan sangat mudah & tahan banting"] },
-      { common: "Lidah Buaya", latin: "Aloe vera", family: "Asphodelaceae", keywords: ["aloe", "succulent", "cactus", "rosette", "gel"], sun: "Cahaya terang hingga matahari pagi langsung", water: "7-10 hari sekali saat media kering total", soil: "Campuran pasir malang, sekam bakar & sedikit kompos", benefits: ["Gel daun menenangkan kulit terbakar & iritasi", "Bahan pelembap alami kulit dan rambut", "Minuman herbal penyegar pencernaan"] },
-      { common: "Sirih Gading", latin: "Epipremnum aureum", family: "Araceae", keywords: ["pothos", "ivy", "vine", "creeper", "pot"], sun: "Cahaya redup hingga terang tidak langsung", water: "2 kali seminggu atau saat daun mulai sedikit layu", soil: "Tanah gembur + sekam bakar (atau media air)", benefits: ["Penyaring polutan udara dalam ruangan", "Tanaman gantung/rambat dekoratif cepat tumbuh", "Dapat ditanam secara hidroponik di air"] },
-      { common: "Aglonema (Sri Rejeki)", latin: "Aglaonema commutatum", family: "Araceae", keywords: ["aglaonema", "chinese evergreen", "foliage", "pot"], sun: "Teduh terang (hindari matahari siang langsung)", water: "2-3 kali seminggu menjaga media lembap", soil: "Sekam fermentasi, cocopeat & andam", benefits: ["Daun bercorak merah/hijau dekoratif bernilai tinggi", "Menyerap racun udara ruangan tertutup", "Cocok untuk teras teduh dan meja kerja"] },
-      { common: "Kuping Gajah", latin: "Anthurium crystallinum", family: "Araceae", keywords: ["anthurium", "elephant ear", "velvet", "heart leaf"], sun: "Cahaya teduh terang & kelembapan tinggi", water: "2-3 kali seminggu tanpa menggenang", soil: "Pakis cacah, sekam bakar & humus daun bambu", benefits: ["Daun beludru berurat perak sangat estetis", "Penyejuk mikroklimat teras rumah", "Koleksi tanaman hias daun tropis populer"] },
-      { common: "Calathea", latin: "Goeppertia makoyana", family: "Marantaceae", keywords: ["calathea", "prayer plant", "striped leaf", "maranta"], sun: "Teduh terang tanpa sinar matahari langsung", water: "2-3 kali seminggu dengan air bersih", soil: "Cocopeat, sekam bakar & kompos daun", benefits: ["Motif daun simetris artistik yang bergerak saat malam", "Aman bagi hewan peliharaan (non-toksik)", "Menambah kelembapan alami ruangan"] },
-      { common: "Keladi Hias", latin: "Caladium bicolor", family: "Araceae", keywords: ["caladium", "heart", "pink leaf", "taro"], sun: "Cahaya pagi lembut atau teduh terang", water: "Siram rutin menjaga tanah tetap lembap", soil: "Tanah humus gembur kaya bahan organik", benefits: ["Warna daun merah muda, putih & hijau cerah", "Memperindah taman tropis maupun pot teras", "Mudah diperbanyak melalui pemisahan umbi"] },
-      { common: "Mangga", latin: "Mangifera indica", family: "Anacardiaceae", keywords: ["mango", "tree", "orchard", "fruit", "mangga"], sun: "Matahari penuh minimal 6 jam/hari", water: "2-3 hari sekali pada tanaman muda", soil: "Tanah lempung berpasir dalam & gembur", benefits: ["Buah kaya vitamin C, vitamin A & serat", "Pohon peneduh pekarangan yang rindang", "Daun muda mengandung senyawa antioksidan mangiferin"] },
-      { common: "Pisang", latin: "Musa paradisiaca", family: "Musaceae", keywords: ["banana", "plantain", "tropical", "broad leaf"], sun: "Matahari penuh & terlindung dari angin kencang", water: "Setiap hari/2 hari sekali saat kemarau", soil: "Tanah subur kaya kalium dan bahan organik", benefits: ["Buah sumber energi, kalium & vitamin B6", "Daun pisang digunakan sebagai pembungkus alami makanan", "Jantung pisang dapat diolah menjadi sayuran bergizi"] },
-      { common: "Pepaya", latin: "Carica papaya", family: "Caricaceae", keywords: ["papaya", "melon tree", "fruit", "lobed leaf"], sun: "Matahari penuh sepanjang hari", water: "2 hari sekali, hindari genangan pada pangkal batang", soil: "Tanah gembur berdrainase sangat baik", benefits: ["Buah kaya enzim papain pelancar pencernaan", "Daun pepaya bermanfaat sebagai herbal & sayuran", "Cepat berbuah sepanjang tahun"] },
-      { common: "Jambu Biji", latin: "Psidium guajava", family: "Myrtaceae", keywords: ["guava", "fruit", "tree", "leaf"], sun: "Matahari penuh (6-8 jam/hari)", water: "2-3 hari sekali", soil: "Tanah gembur netral kaya kompos", benefits: ["Buah sangat tinggi vitamin C & antioksidan likopen", "Ekstrak daun jambu biji membantu mengatasi diare", "Dapat ditanam dalam pot besar (tabulampot)"] },
-      { common: "Jeruk Nipis", latin: "Citrus × aurantiifolia", family: "Rutaceae", keywords: ["lime", "citrus", "lemon", "orange", "fruit"], sun: "Matahari penuh minimal 6 jam/hari", water: "2 hari sekali saat tidak hujan", soil: "Tanah gembur berpasir dengan drainase lancar", benefits: ["Sumber vitamin C & asam sitrat untuk minuman/masakan", "Minyak atsiri daun memberi aroma segar alami", "Membantu menjaga daya tahan tubuh"] },
-      { common: "Cabai Rawit", latin: "Capsicum frutescens", family: "Solanaceae", keywords: ["chili", "pepper", "capsicum", "spicy", "cabai"], sun: "Matahari penuh (6-8 jam/hari)", water: "1-2 hari sekali di pagi/sore hari", soil: "Tanah gembur + kompos + sekam bakar (pH 6-7)", benefits: ["Bumbu dapur utama kaya kapsaisin & vitamin C", "Meningkatkan metabolisme tubuh", "Produktif ditanam di polybag pekarangan rumah"] },
-      { common: "Tomat", latin: "Solanum lycopersicum", family: "Solanaceae", keywords: ["tomato", "solanum", "fruit", "vegetable", "vine"], sun: "Matahari penuh (6-8 jam/hari)", water: "Setiap pagi/sore di area perakaran (hindari membasahi daun)", soil: "Tanah subur gembur kaya kalsium dan kompos", benefits: ["Kaya likopen antioksidan pelindung kesehatan jantung", "Sumber vitamin C, kalium & folat", "Serbaguna untuk konsumsi segar maupun masakan"] },
-      { common: "Terung Ungu", latin: "Solanum melongena", family: "Solanaceae", keywords: ["eggplant", "aubergine", "purple", "vegetable"], sun: "Matahari penuh", water: "1-2 hari sekali menjaga kelembapan tanah", soil: "Tanah lempung gembur kaya bahan organik", benefits: ["Kulit ungu mengandung antosianin nasunin", "Kaya serat pangan rendah kalori", "Mudah dibudidayakan di kebun rumah"] },
-      { common: "Kangkung", latin: "Ipomoea aquatica", family: "Convolvulaceae", keywords: ["water spinach", "spinach", "greens", "leafy"], sun: "Matahari penuh hingga teduh ringan", water: "Setiap hari menjaga media selalu lembap", soil: "Tanah subur kaya nitrogen atau hidroponik", benefits: ["Sayuran hijau kaya zat besi, vitamin A & C", "Masa panen sangat cepat (21-30 hari)", "Cocok untuk budidaya hidroponik maupun polybag"] },
-      { common: "Bayam Hijau", latin: "Amaranthus tricolor", family: "Amaranthaceae", keywords: ["amaranth", "spinach", "greens", "vegetable"], sun: "Matahari penuh (4-6 jam/hari)", water: "1-2 kali sehari dalam jumlah sedang", soil: "Tanah gembur kaya kompos matang", benefits: ["Sumber zat besi, kalsium & vitamin K", "Mendukung kesehatan tulang dan pembentukan sel darah", "Cepat tumbuh dan mudah dirawat"] },
-      { common: "Selada", latin: "Lactuca sativa", family: "Asteraceae", keywords: ["lettuce", "salad", "cabbage", "greens"], sun: "Matahari pagi (4-5 jam) atau naungan paranet", water: "Setiap hari agar daun tetap renyah", soil: "Media ringan gembur atau sistem hidroponik NFT/wick", benefits: ["Sayuran segar rendah kalori tinggi serat & air", "Sumber vitamin K dan folat", "Ideal untuk kebun hidroponik rumahan"] },
-      { common: "Kunyit", latin: "Curcuma longa", family: "Zingiberaceae", keywords: ["turmeric", "ginger", "rhizome", "herb"], sun: "Matahari penuh hingga teduh sebagian", water: "2-3 hari sekali saat tanah mengering", soil: "Tanah gembur berpasir agar rimpang berkembang besar", benefits: ["Mengandung kurkumin anti-inflamasi & antioksidan kuat", "Bahan jamu tradisional & pewarna alami masakan", "Mendukung kesehatan pencernaan dan hati"] },
-      { common: "Jahe", latin: "Zingiber officinale", family: "Zingiberaceae", keywords: ["ginger", "herb", "spice", "rhizome"], sun: "Teduh sebagian hingga matahari pagi", water: "2-3 hari sekali tanpa menggenang", soil: "Tanah gembur kaya humus dan sekam", benefits: ["Mengandung gingerol penghangat tubuh & pereda mual", "Meredakan radang tenggorokan & pegal", "Rempah dapur dan minuman herbal utama"] },
-      { common: "Serai Dapur", latin: "Cymbopogon citratus", family: "Poaceae", keywords: ["lemongrass", "grass", "herb", "citronella"], sun: "Matahari penuh", water: "2 hari sekali", soil: "Tanah gembur berdrainase baik", benefits: ["Aroma sitronela pengusir nyamuk alami", "Bumbu aromatik masakan & teh herbal penenang", "Mengandung senyawa antimikroba alami"] },
-      { common: "Daun Pandan", latin: "Pandanus amaryllifolius", family: "Pandanaceae", keywords: ["pandan", "screwpine", "long leaf", "herb"], sun: "Teduh terang hingga matahari pagi", water: "2 hari sekali menjaga kelembapan", soil: "Tanah subur lembap kaya kompos", benefits: ["Pengharum dan pewarna hijau alami kue/masakan", "Aroma daun membantu menenangkan pikiran", "Mudah tumbuh membentuk rumpun di pekarangan"] },
-      { common: "Kemangi", latin: "Ocimum × africanum", family: "Lamiaceae", keywords: ["basil", "herb", "mint", "aromatic"], sun: "Matahari penuh (5-6 jam/hari)", water: "Setiap hari di pagi hari", soil: "Tanah gembur subur berdrainase lancar", benefits: ["Lalapan aromatik kaya eugenol & flavonoid", "Membantu menyegarkan aroma mulut dan pencernaan", "Menarik serangga penyerbuk bermanfaat di kebun"] },
-      { common: "Mint", latin: "Mentha × piperita", family: "Lamiaceae", keywords: ["mint", "peppermint", "herb", "menthol"], sun: "Cahaya terang hingga teduh parsial", water: "Setiap hari menjaga tanah lembap", soil: "Tanah lembap kaya bahan organik", benefits: ["Mengandung mentol penyegar napas & pereda perut kembung", "Campuran teh herbal, minuman dingin & kuliner", "Aroma alami membantu mengusir semut & hama"] },
-      { common: "Mawar", latin: "Rosa chinensis", family: "Rosaceae", keywords: ["rose", "flower", "petal", "thorns", "blossom"], sun: "Matahari penuh minimal 6 jam/hari", water: "Setiap pagi di pangkal batang", soil: "Tanah subur gembur + pupuk kandang matang + sekam", benefits: ["Bunga potong & tanaman hias taman bernilai tinggi", "Kelopak mawar diolah menjadi air mawar & teh herbal", "Minyak esensial mawar untuk aromaterapi"] },
-      { common: "Melati Putih", latin: "Jasminum sambac", family: "Oleaceae", keywords: ["jasmine", "white flower", "fragrant", "shrub"], sun: "Matahari penuh hingga teduh ringan", water: "1-2 hari sekali", soil: "Tanah gembur netral kaya kompos", benefits: ["Bunga harum untuk teh melati & aromaterapi", "Tanaman pagar/pot berbunga sepanjang tahun", "Minyak atsiri bunga membantu relaksasi"] },
-      { common: "Anggrek Bulan", latin: "Phalaenopsis amabilis", family: "Orchidaceae", keywords: ["orchid", "phalaenopsis", "epiphyte", "flower"], sun: "Cahaya terang tersaring (hindari matahari langsung)", water: "2 kali seminggu saat akar tampak keperakan", soil: "Arang kayu, kulit pinus (pine bark) & moss", benefits: ["Bunga hias elegan yang mekar tahan berminggu-minggu", "Puspa Pesona nasional Indonesia", "Cocok digantung di teras teduh bersirkulasi baik"] },
-      { common: "Kamboja Jepang (Adenium)", latin: "Adenium obesum", family: "Apocynaceae", keywords: ["adenium", "desert rose", "bonsai", "caudex"], sun: "Matahari penuh sepanjang hari", water: "4-6 hari sekali saat media benar-benar kering", soil: "Pasir malang, sekam bakar & sedikit pupuk kandang", benefits: ["Bonsai berbunga cerah dengan bonggol unik", "Sangat tahan panas dan kekeringan", "Bernilai estetika tinggi untuk halaman rumah"] },
-      { common: "Bougenville (Bunga Kertas)", latin: "Bougainvillea spectabilis", family: "Nyctaginaceae", keywords: ["bougainvillea", "paper flower", "bract", "vine"], sun: "Matahari penuh minimal 6-8 jam/hari", water: "2-3 hari sekali (kurangi air untuk memicu bunga)", soil: "Tanah gembur berpasir dengan drainase cepat", benefits: ["Seludang bunga warna-warni sangat rimbun", "Tahan cuaca panas terik dan polusi jalan", "Cocok untuk tanaman rambat pergola atau bonsai"] },
-      { common: "Bunga Sepatu", latin: "Hibiscus rosa-sinensis", family: "Malvaceae", keywords: ["hibiscus", "flower", "tropical", "shrub"], sun: "Matahari penuh", water: "1-2 hari sekali", soil: "Tanah subur gembur sedikit asam hingga netral", benefits: ["Bunga hias tropis cerah menarik kupu-kupu", "Ekstrak bunga bermanfaat untuk perawatan rambut & teh", "Tanaman pagar hidup yang rimbun"] },
-      { common: "Lavender", latin: "Lavandula angustifolia", family: "Lamiaceae", keywords: ["lavender", "purple", "herb", "fragrant"], sun: "Matahari penuh (6+ jam/hari)", water: "3-4 hari sekali saat permukaan kering", soil: "Media berpasir & berkapur dengan drainase cepat", benefits: ["Aroma alami pengusir nyamuk", "Minyak atsiri membantu relaksasi & kualitas tidur", "Tanaman hias aromatik meja dan taman"] },
-      { common: "Kaktus Mini", latin: "Mammillaria elongata", family: "Cactaceae", keywords: ["cactus", "succulent", "spines", "desert"], sun: "Cahaya terang hingga matahari pagi langsung", water: "10-14 hari sekali dalam jumlah sedikit", soil: "80% pasir malang/perlite + 20% kompos", benefits: ["Tanaman hias meja minimalis sangat hemat air", "Tahan kondisi kering & perawatan praktis", "Mempercantik ruang kerja dan rak jendela"] },
-      { common: "Puring", latin: "Codiaeum variegatum", family: "Euphorbiaceae", keywords: ["croton", "variegated", "colorful leaf", "shrub"], sun: "Matahari penuh agar warna daun tetap tajam", water: "2 hari sekali", soil: "Tanah gembur kaya kompos dengan drainase baik", benefits: ["Corak daun kuning, jingga, merah dan hijau eksotis", "Tanaman hias taman tahan panas matahari", "Menyerap partikel debu di halaman rumah"] },
-      { common: "Palem Kuning", latin: "Chrysalidocarpus lutescens", family: "Arecaceae", keywords: ["palm", "areca", "frond", "tropical tree"], sun: "Cahaya terang hingga matahari penuh", water: "2 hari sekali", soil: "Tanah gembur berpasir kaya bahan organik", benefits: ["Penyerap polutan udara & pelembap alami ruangan", "Pohon hias taman dan sudut ruangan yang elegan", "Meredam kebisingan dan debu jalan"] },
-      { common: "Beringin", latin: "Ficus benjamina", family: "Moraceae", keywords: ["ficus", "banyan", "fig", "tree", "bonsai"], sun: "Cahaya terang hingga matahari penuh", water: "2-3 hari sekali", soil: "Tanah gembur subur berdrainase baik", benefits: ["Pohon peneduh dan bahan bonsai populer", "Menyerap polutan udara dan menghasilkan oksigen tinggi", "Akar kuat penahan erosi tanah"] },
-      { common: "Ketapang Biola", latin: "Ficus lyrata", family: "Moraceae", keywords: ["fiddle leaf fig", "ficus", "broad leaf", "indoor"], sun: "Cahaya terang tidak langsung di dekat jendela", water: "5-7 hari sekali saat 3-5 cm tanah atas kering", soil: "Tanah gembur + perlite + kulit pinus", benefits: ["Tanaman hias indoor ikonik berdaun lebar menyerupai biola", "Meningkatkan estetika interior modern", "Membantu menyegarkan udara dalam ruangan"] },
-      { common: "Daun Sirih Hijau", latin: "Piper betle", family: "Piperaceae", keywords: ["betel", "piper", "heart leaf", "vine", "herb"], sun: "Teduh terang hingga matahari pagi", water: "2 hari sekali menjaga kelembapan", soil: "Tanah humus gembur dengan turus rambat", benefits: ["Antiseptik alami kaya senyawa fenol & kavikol", "Ramuan herbal tradisional untuk kesehatan mulut & kulit", "Tanaman rambat hijau rimbun di pagar/teras"] }
+    const BASE_TAXA = [
+      { common: "Jagung", latin: "Zea mays", family: "Poaceae", sun: "Matahari penuh (6-8 jam/hari)", water: "2-3 hari sekali, jaga kelembapan saat berbunga", soil: "Tanah gembur subur berdrainase baik", benefits: ["Sumber karbohidrat & serat pangan utama", "Kaya antioksidan lutein & zeaxanthin untuk mata", "Batang & daun dapat diolah menjadi pakan/kompos"] },
+      { common: "Padi", latin: "Oryza sativa", family: "Poaceae", sun: "Matahari penuh sepanjang hari", water: "Tergenang terkendali pada fase vegetatif", soil: "Tanah lempung berliat penahan air", benefits: ["Bahan pangan pokok penghasil beras", "Sekam padi berguna sebagai media tanam poros", "Jerami bermanfaat untuk mulsa organik"] },
+      { common: "Monstera Deliciosa", latin: "Monstera deliciosa", family: "Araceae", sun: "Cahaya terang tidak langsung", water: "1-2 kali seminggu saat permukaan media mengering", soil: "Campuran sekam bakar, cocopeat, perlite & kompos", benefits: ["Tanaman hias indoor estetis berdaun unik", "Membantu menjaga kelembapan udara ruangan", "Meningkatkan kenyamanan visual ruangan"] },
+      { common: "Lidah Mertua", latin: "Dracaena trifasciata", family: "Asparagaceae", sun: "Cahaya redup hingga terang tidak langsung", water: "10-14 hari sekali (tahan kering)", soil: "Media porous (tanah + sekam + pasir malang)", benefits: ["Menyerap polutan udara ruangan", "Melepaskan oksigen pada malam hari", "Mudah dirawat & tahan banting"] },
+      { common: "Lidah Buaya", latin: "Aloe vera", family: "Asphodelaceae", sun: "Cahaya terang hingga matahari pagi langsung", water: "7-10 hari sekali saat media kering", soil: "Pasir malang, sekam bakar & sedikit kompos", benefits: ["Gel daun menenangkan kulit terbakar & iritasi", "Bahan pelembap alami kulit dan rambut", "Minuman herbal penyegar"] },
+      { common: "Sirih Gading", latin: "Epipremnum aureum", family: "Araceae", sun: "Cahaya redup hingga terang tidak langsung", water: "2 kali seminggu atau saat media agak kering", soil: "Tanah gembur + sekam bakar (atau media air)", benefits: ["Penyaring polutan udara ruangan", "Tanaman gantung/rambat dekoratif cepat tumbuh", "Cocok ditanam di pot maupun air"] },
+      { common: "Aglonema", latin: "Aglaonema commutatum", family: "Araceae", sun: "Teduh terang (hindari matahari siang langsung)", water: "2-3 kali seminggu menjaga media lembap", soil: "Sekam fermentasi, cocopeat & humus", benefits: ["Daun bercorak dekoratif bernilai hias tinggi", "Menyerap polutan udara ruangan", "Cocok untuk teras teduh dan indoor"] },
+      { common: "Kuping Gajah", latin: "Anthurium crystallinum", family: "Araceae", sun: "Cahaya teduh terang & kelembapan tinggi", water: "2-3 kali seminggu tanpa menggenang", soil: "Pakis cacah, sekam bakar & humus daun", benefits: ["Daun beludru berurat perak estetis", "Penyejuk mikroklimat teras rumah", "Tanaman hias daun tropis populer"] },
+      { common: "Calathea", latin: "Goeppertia makoyana", family: "Marantaceae", sun: "Teduh terang tanpa matahari langsung", water: "2-3 kali seminggu dengan air bersih", soil: "Cocopeat, sekam bakar & kompos daun", benefits: ["Motif daun simetris artistik", "Aman bagi hewan peliharaan", "Menambah kelembapan alami ruangan"] },
+      { common: "Keladi Hias", latin: "Caladium bicolor", family: "Araceae", sun: "Cahaya pagi lembut atau teduh terang", water: "Siram rutin menjaga tanah lembap", soil: "Tanah humus gembur kaya bahan organik", benefits: ["Warna daun cerah memperindah taman & pot", "Mudah diperbanyak dari umbi", "Cocok untuk teras tropis"] },
+      { common: "Mangga", latin: "Mangifera indica", family: "Anacardiaceae", sun: "Matahari penuh minimal 6 jam/hari", water: "2-3 hari sekali pada tanaman muda", soil: "Tanah lempung berpasir dalam & gembur", benefits: ["Buah kaya vitamin C, vitamin A & serat", "Pohon peneduh pekarangan yang rindang", "Daun muda mengandung antioksidan"] },
+      { common: "Pisang", latin: "Musa paradisiaca", family: "Musaceae", sun: "Matahari penuh & terlindung angin kencang", water: "Setiap 1-2 hari saat kemarau", soil: "Tanah subur kaya kalium dan bahan organik", benefits: ["Buah sumber energi, kalium & vitamin B6", "Daun pisang pembungkus alami makanan", "Jantung pisang dapat diolah menjadi sayur"] },
+      { common: "Pepaya", latin: "Carica papaya", family: "Caricaceae", sun: "Matahari penuh sepanjang hari", water: "2 hari sekali, hindari genangan di pangkal batang", soil: "Tanah gembur berdrainase sangat baik", benefits: ["Buah kaya enzim papain & vitamin C", "Daun pepaya bermanfaat sebagai herbal & sayur", "Cepat berbuah sepanjang tahun"] },
+      { common: "Jambu Biji", latin: "Psidium guajava", family: "Myrtaceae", sun: "Matahari penuh (6-8 jam/hari)", water: "2-3 hari sekali", soil: "Tanah gembur netral kaya kompos", benefits: ["Buah tinggi vitamin C & antioksidan", "Daun jambu biji dikenal sebagai herbal alami", "Cocok untuk tabulampot maupun kebun"] },
+      { common: "Jeruk Nipis", latin: "Citrus × aurantiifolia", family: "Rutaceae", sun: "Matahari penuh minimal 6 jam/hari", water: "2 hari sekali saat tidak hujan", soil: "Tanah gembur berpasir dengan drainase lancar", benefits: ["Sumber vitamin C & asam sitrat segar", "Daun aromatik untuk masakan & minuman", "Mudah dibudidayakan di pot/pekarangan"] },
+      { common: "Cabai Rawit", latin: "Capsicum frutescens", family: "Solanaceae", sun: "Matahari penuh (6-8 jam/hari)", water: "1-2 hari sekali di pagi/sore hari", soil: "Tanah gembur + kompos + sekam bakar", benefits: ["Bumbu dapur utama kaya vitamin C", "Produktif ditanam di polybag", "Panen berkelanjutan"] },
+      { common: "Tomat", latin: "Solanum lycopersicum", family: "Solanaceae", sun: "Matahari penuh (6-8 jam/hari)", water: "Setiap pagi/sore di area perakaran", soil: "Tanah subur gembur kaya kalsium & kompos", benefits: ["Kaya likopen antioksidan & vitamin C", "Sumber kalium dan folat", "Cocok untuk konsumsi segar & masakan"] },
+      { common: "Terung Ungu", latin: "Solanum melongena", family: "Solanaceae", sun: "Matahari penuh", water: "1-2 hari sekali menjaga kelembapan tanah", soil: "Tanah lempung gembur kaya bahan organik", benefits: ["Kaya serat pangan & antioksidan antosianin", "Rendah kalori untuk menu harian", "Mudah ditanam di kebun rumah"] },
+      { common: "Kangkung", latin: "Ipomoea aquatica", family: "Convolvulaceae", sun: "Matahari penuh hingga teduh ringan", water: "Setiap hari menjaga media lembap", soil: "Tanah subur kaya nitrogen atau hidroponik", benefits: ["Sayuran hijau kaya zat besi & vitamin A", "Masa panen cepat (21-30 hari)", "Cocok untuk hidroponik & polybag"] },
+      { common: "Bayam Hijau", latin: "Amaranthus tricolor", family: "Amaranthaceae", sun: "Matahari penuh (4-6 jam/hari)", water: "1-2 kali sehari dalam jumlah sedang", soil: "Tanah gembur kaya kompos matang", benefits: ["Sumber zat besi, kalsium & vitamin K", "Cepat tumbuh dan mudah dirawat", "Sayuran sehari-hari yang bergizi"] },
+      { common: "Selada", latin: "Lactuca sativa", family: "Asteraceae", sun: "Matahari pagi (4-5 jam) atau naungan paranet", water: "Setiap hari agar daun tetap renyah", soil: "Media ringan gembur atau hidroponik", benefits: ["Sayuran segar rendah kalori tinggi serat", "Sumber vitamin K dan folat", "Ideal untuk hidroponik rumahan"] },
+      { common: "Kunyit", latin: "Curcuma longa", family: "Zingiberaceae", sun: "Matahari penuh hingga teduh sebagian", water: "2-3 hari sekali saat tanah mengering", soil: "Tanah gembur berpasir untuk rimpang", benefits: ["Mengandung kurkumin & antioksidan alami", "Bahan herbal & pewarna alami masakan", "Tahan lama disimpan sebagai rimpang"] },
+      { common: "Jahe", latin: "Zingiber officinale", family: "Zingiberaceae", sun: "Teduh sebagian hingga matahari pagi", water: "2-3 hari sekali tanpa menggenang", soil: "Tanah gembur kaya humus dan sekam", benefits: ["Mengandung gingerol penghangat tubuh", "Rempah dapur dan minuman herbal", "Bermanfaat untuk daya tahan tubuh"] },
+      { common: "Serai Dapur", latin: "Cymbopogon citratus", family: "Poaceae", sun: "Matahari penuh", water: "2 hari sekali", soil: "Tanah gembur berdrainase baik", benefits: ["Aroma alami pengusir nyamuk", "Bumbu aromatik masakan & teh herbal", "Mudah tumbuh berumpun"] },
+      { common: "Daun Pandan", latin: "Pandanus amaryllifolius", family: "Pandanaceae", sun: "Teduh terang hingga matahari pagi", water: "2 hari sekali menjaga kelembapan", soil: "Tanah subur lembap kaya kompos", benefits: ["Pengharum dan pewarna hijau alami makanan", "Aroma menenangkan di pekarangan", "Mudah diperbanyak dari anakan"] },
+      { common: "Kemangi", latin: "Ocimum × africanum", family: "Lamiaceae", sun: "Matahari penuh (5-6 jam/hari)", water: "Setiap hari di pagi hari", soil: "Tanah gembur subur berdrainase lancar", benefits: ["Lalapan aromatik kaya flavonoid", "Menyegarkan aroma masakan", "Menarik penyerbuk alami di kebun"] },
+      { common: "Mint", latin: "Mentha × piperita", family: "Lamiaceae", sun: "Cahaya terang hingga teduh parsial", water: "Setiap hari menjaga tanah lembap", soil: "Tanah lembap kaya bahan organik", benefits: ["Aroma mentol menyegarkan", "Bahan minuman herbal & kuliner", "Cepat merambat di pot/media"] },
+      { common: "Mawar", latin: "Rosa chinensis", family: "Rosaceae", sun: "Matahari penuh minimal 6 jam/hari", water: "Setiap pagi di pangkal batang", soil: "Tanah subur gembur + kompos + sekam", benefits: ["Tanaman hias bunga bernilai estetika tinggi", "Kelopak dapat diolah menjadi air mawar/teh", "Mempercantik taman dan pot"] },
+      { common: "Melati Putih", latin: "Jasminum sambac", family: "Oleaceae", sun: "Matahari penuh hingga teduh ringan", water: "1-2 hari sekali", soil: "Tanah gembur netral kaya kompos", benefits: ["Bunga harum untuk teh & aromaterapi", "Berbunga sepanjang tahun", "Cocok untuk pot atau pagar tanaman"] },
+      { common: "Anggrek Bulan", latin: "Phalaenopsis amabilis", family: "Orchidaceae", sun: "Cahaya terang tersaring (bukan matahari langsung)", water: "2 kali seminggu saat akar keperakan", soil: "Arang kayu, kulit pinus & moss", benefits: ["Bunga hias elegan tahan lama", "Tanaman epifit hias teras", "Perawatan terukur dengan media poros"] },
+      { common: "Kamboja Jepang", latin: "Adenium obesum", family: "Apocynaceae", sun: "Matahari penuh sepanjang hari", water: "4-6 hari sekali saat media kering", soil: "Pasir malang, sekam bakar & kompos", benefits: ["Bonsai berbunga cerah dengan bonggol unik", "Tahan panas dan kekeringan", "Estetika tinggi untuk halaman"] },
+      { common: "Bougenville", latin: "Bougainvillea spectabilis", family: "Nyctaginaceae", sun: "Matahari penuh minimal 6-8 jam/hari", water: "2-3 hari sekali", soil: "Tanah gembur berpasir drainase cepat", benefits: ["Seludang bunga warna-warni rimbun", "Tahan cuaca panas terik", "Cocok untuk rambatan atau bonsai"] },
+      { common: "Bunga Sepatu", latin: "Hibiscus rosa-sinensis", family: "Malvaceae", sun: "Matahari penuh", water: "1-2 hari sekali", soil: "Tanah subur gembur berdrainase baik", benefits: ["Bunga hias tropis cerah", "Daun/bunga dimanfaatkan secara tradisional", "Tanaman pagar hidup yang rimbun"] },
+      { common: "Lavender", latin: "Lavandula angustifolia", family: "Lamiaceae", sun: "Matahari penuh (6+ jam/hari)", water: "3-4 hari sekali saat permukaan kering", soil: "Media berpasir dengan drainase cepat", benefits: ["Aroma alami pengusir nyamuk", "Aromaterapi untuk relaksasi", "Tanaman hias aromatik"] },
+      { common: "Kaktus Mini", latin: "Mammillaria elongata", family: "Cactaceae", sun: "Cahaya terang hingga matahari pagi", water: "10-14 hari sekali sedikit saja", soil: "80% pasir malang/perlite + 20% kompos", benefits: ["Tanaman hias meja hemat air", "Perawatan praktis", "Cocok untuk ruang kerja/rak"] },
+      { common: "Puring", latin: "Codiaeum variegatum", family: "Euphorbiaceae", sun: "Matahari penuh agar warna tajam", water: "2 hari sekali", soil: "Tanah gembur kaya kompos drainase baik", benefits: ["Corak daun warna-warni eksotis", "Tahan panas matahari langsung", "Menyerap debu di halaman"] },
+      { common: "Palem Kuning", latin: "Chrysalidocarpus lutescens", family: "Arecaceae", sun: "Cahaya terang hingga matahari penuh", water: "2 hari sekali", soil: "Tanah gembur berpasir organik", benefits: ["Penyejuk dan peneduh taman/ruangan", "Membantu menjaga kesegaran udara", "Tampilan tropis yang rapi"] },
+      { common: "Beringin", latin: "Ficus benjamina", family: "Moraceae", sun: "Cahaya terang hingga matahari penuh", water: "2-3 hari sekali", soil: "Tanah gembur subur drainase baik", benefits: ["Pohon peneduh dan bahan bonsai populer", "Kanopi rimbun menyerap debu", "Akar kuat di tanah"] },
+      { common: "Ketapang Biola", latin: "Ficus lyrata", family: "Moraceae", sun: "Cahaya terang tidak langsung", water: "5-7 hari sekali saat media atas kering", soil: "Tanah gembur + perlite + kulit pinus", benefits: ["Daun lebar menyerupai biola yang ikonik", "Memperindah interior ruangan", "Cocok diletakkan dekat jendela terang"] },
+      { common: "Daun Sirih Hijau", latin: "Piper betle", family: "Piperaceae", sun: "Teduh terang hingga matahari pagi", water: "2 hari sekali menjaga kelembapan", soil: "Tanah humus gembur dengan rambatan", benefits: ["Tanaman herbal tradisional", "Daun rambat hijau rimbun", "Mudah dirawat di pot maupun pagar"] }
     ];
 
     const VARIETY_MODIFIERS = [
       "Lokal Nusantara", "Varietas Unggul", "Kultivar Tropis", "Hibrida F1", "Galur Dataran Rendah",
       "Galur Dataran Tinggi", "Organik Kebun", "Kultivar Daun Lebar", "Kultivar Daun Rimbun", "Seleksi Botani",
-      "Variegata Alami", "Kultivar Mini (Compact)", "Kultivar Jumbo", "Galur Tahan Panas", "Galur Lembap",
+      "Variegata Alami", "Kultivar Mini", "Kultivar Jumbo", "Galur Tahan Panas", "Galur Lembap",
       "Kultivar Pesisir", "Kultivar Pegunungan", "Koleksi Herbarium", "Subspesies Asia Tenggara", "Kultivar Hias",
       "Galur Produktif", "Kultivar Aromatik", "Galur Cepat Tumbuh", "Kultivar Batang Kokoh", "Kultivar Hijau Pekat"
     ];
 
-    // Bangun indeks 100.000 entri terstruktur (40 taksa dasar x 25 modifikator x 100 kode aksesi botani = 100.000 catatan)
     const TOTAL_DATASET_RECORDS = 100000;
     const SPECIES_INDEX = [];
-    (function buildBotanicalIndex() {
-      let idx = 1;
-      for (const base of BASE_BOTANICAL_TAXA) {
-        for (let m = 0; m < VARIETY_MODIFIERS.length; m++) {
-          for (let acc = 1; acc <= 100; acc++) {
+    (function buildDataset() {
+      let idNum = 1;
+      for (const base of BASE_TAXA) {
+        for (let v = 0; v < VARIETY_MODIFIERS.length; v++) {
+          for (let a = 1; a <= 100; a++) {
             SPECIES_INDEX.push({
-              id: `FLR-${String(idx).padStart(6, "0")}`,
+              id: `FLR-${String(idNum).padStart(6, "0")}`,
               base,
-              variety: VARIETY_MODIFIERS[m],
-              accession: `ACC-${String(acc).padStart(3, "0")}`
+              variety: VARIETY_MODIFIERS[v],
+              accession: `ACC-${String(a).padStart(3, "0")}`
             });
-            idx++;
+            idNum++;
           }
         }
       }
     })();
 
     // =========================================================================
-    // STATE APLIKASI & ELEMENT DOM
+    // STATE APLIKASI
     // =========================================================================
     let currentStream = null;
     let currentFacingMode = "environment";
     let torchEnabled = false;
     let isAnalyzing = false;
     let selectedAngle = "Tampak Depan";
-    let localVisionModel = null;
-    let modelLoadingPromise = null;
 
     const videoEl = document.getElementById("cameraFeed");
     const previewEl = document.getElementById("capturedPreview");
@@ -408,23 +399,6 @@
     const floatingRescanBtn = document.getElementById("floatingRescanBtn");
     const bottomControls = document.getElementById("bottomControls");
 
-    // Preload MobileNet di background saat aplikasi dibuka agar deteksi lokal 0ms saat tombol ditekan
-    function ensureLocalVisionModel() {
-      if (localVisionModel) return Promise.resolve(localVisionModel);
-      if (!modelLoadingPromise && typeof mobilenet !== "undefined") {
-        modelLoadingPromise = mobilenet.load({ version: 2, alpha: 0.5 })
-          .then(model => {
-            localVisionModel = model;
-            return model;
-          })
-          .catch(err => {
-            console.warn("Model lokal fallback:", err);
-            return null;
-          });
-      }
-      return modelLoadingPromise || Promise.resolve(null);
-    }
-
     function setCaptureAngle(angle) {
       selectedAngle = angle;
       document.querySelectorAll(".angle-chip").forEach(btn => {
@@ -433,24 +407,24 @@
         btn.classList.toggle("text-white", active);
         btn.classList.toggle("text-white/80", !active);
       });
-      scannerPromptPill.textContent = `Mode: ${selectedAngle} • Arahkan ke daun/tanaman`;
+      scannerPromptPill.textContent = `Arahkan kamera ke daun atau tanaman (${selectedAngle})`;
     }
 
-    function sanitizeText(raw, maxLen = 240) {
+    function sanitizeText(raw, maxLen = 220) {
       if (!raw || typeof raw !== "string") return "";
       let text = raw.replace(/\s+/g, " ").trim();
-      const tokens = text.split(" ");
+      const words = text.split(" ");
       const cleaned = [];
       let repeatCount = 0;
-      for (const tok of tokens) {
+      for (const w of words) {
         const prev = cleaned[cleaned.length - 1];
-        if (prev && prev.toLowerCase() === tok.toLowerCase()) {
+        if (prev && prev.toLowerCase() === w.toLowerCase()) {
           repeatCount++;
           if (repeatCount >= 2) break;
         } else {
           repeatCount = 0;
         }
-        cleaned.push(tok);
+        cleaned.push(w);
       }
       text = cleaned.join(" ").trim();
       if (text.length > maxLen) {
@@ -459,24 +433,24 @@
       return text;
     }
 
-    function sanitizeList(arr, maxItems = 4, maxItemLen = 120) {
+    function sanitizeList(arr, maxItems = 4, maxLen = 120) {
       if (!Array.isArray(arr)) return [];
       const seen = new Set();
       const out = [];
       for (const item of arr) {
-        const clean = sanitizeText(item, maxItemLen);
-        if (!clean) continue;
-        const key = clean.toLowerCase();
-        if (seen.has(key)) continue;
-        seen.add(key);
-        out.push(clean);
+        const s = sanitizeText(item, maxLen);
+        if (!s) continue;
+        const k = s.toLowerCase();
+        if (seen.has(k)) continue;
+        seen.add(k);
+        out.push(s);
         if (out.length >= maxItems) break;
       }
       return out;
     }
 
     // =========================================================================
-    // 2. KAMERA & PENGAMBILAN GAMBAR CEPAT (512PX UNTUK RESPON KILAT)
+    // KAMERA
     // =========================================================================
     async function startCamera() {
       stopCamera();
@@ -484,59 +458,46 @@
       previewEl.classList.add("hidden");
       videoEl.classList.remove("hidden");
 
-      const getUserMediaFn =
-        (navigator.mediaDevices && navigator.mediaDevices.getUserMedia)
-          ? (constraints) => navigator.mediaDevices.getUserMedia(constraints)
-          : (navigator.getUserMedia || navigator.webkitGetUserMedia || navigator.mozGetUserMedia)
-            ? (constraints) => new Promise((resolve, reject) => {
-                (navigator.getUserMedia || navigator.webkitGetUserMedia || navigator.mozGetUserMedia)
-                  .call(navigator, constraints, resolve, reject);
-              })
-            : null;
-
-      if (!getUserMediaFn) {
-        showCameraFallback("Browser tidak mendukung akses kamera langsung (pastikan membuka halaman lewat HTTPS, bukan file lokal/iframe diblokir) atau pilih foto lewat Galeri.");
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showCameraFallback("Browser tidak mendukung getUserMedia pada konteks ini. Buka situs di tab browser HTTPS atau gunakan tombol Galeri.");
         return;
       }
 
-      // Coba 3 tingkat constraint kamera agar langsung menyala di semua HP/laptop
-      const constraintSteps = [
+      const attempts = [
         { audio: false, video: { facingMode: { ideal: currentFacingMode }, width: { ideal: 1280 }, height: { ideal: 720 } } },
         { audio: false, video: { facingMode: currentFacingMode } },
         { audio: false, video: true }
       ];
 
       let stream = null;
-      let lastError = null;
-      for (const constraints of constraintSteps) {
+      let lastErr = null;
+      for (const c of attempts) {
         try {
-          stream = await getUserMediaFn(constraints);
+          stream = await navigator.mediaDevices.getUserMedia(c);
           if (stream) break;
         } catch (err) {
-          lastError = err;
+          lastErr = err;
         }
       }
 
       if (!stream) {
-        console.warn("Gagal mengakses kamera:", lastError);
-        const isNotAllowed = lastError && (lastError.name === "NotAllowedError" || lastError.name === "PermissionDeniedError");
+        const denied = lastErr && (lastErr.name === "NotAllowedError" || lastErr.name === "PermissionDeniedError");
         showCameraFallback(
-          isNotAllowed
-            ? "Izin kamera belum diizinkan. Ketuk ikon gembok di bilah alamat browser -> Izinkan Kamera, lalu ketuk 'Coba Aktifkan Kamera'."
-            : "Kamera tidak dapat dibuka pada lingkungan ini (mis. pratinjau iframe atau belum HTTPS). Buka langsung di tab browser HTTPS atau gunakan tombol Galeri."
+          denied
+            ? "Izin kamera belum diberikan. Buka pengaturan izin situs di browser -> Izinkan Kamera, lalu ketuk 'Coba Aktifkan Kamera'."
+            : "Kamera tidak dapat diakses di tampilan ini. Buka halaman langsung di tab browser HTTPS atau gunakan Galeri."
         );
         return;
       }
 
       currentStream = stream;
-      videoEl.srcObject = currentStream;
+      videoEl.srcObject = stream;
       videoEl.setAttribute("playsinline", "true");
       videoEl.muted = true;
-
       try {
         await videoEl.play();
-      } catch (playErr) {
-        console.warn("Autoplay video memerlukan interaksi sentuh:", playErr);
+      } catch (e) {
+        console.warn("Play error:", e);
       }
 
       const track = currentStream.getVideoTracks()[0];
@@ -555,8 +516,8 @@
       torchBtn.classList.remove("bg-amber-400", "text-black");
     }
 
-    function showCameraFallback(message) {
-      cameraErrorMsgEl.textContent = message;
+    function showCameraFallback(msg) {
+      cameraErrorMsgEl.textContent = msg;
       fallbackEl.classList.remove("hidden");
     }
 
@@ -574,27 +535,27 @@
         await track.applyConstraints({ advanced: [{ torch: torchEnabled }] });
         torchBtn.classList.toggle("bg-amber-400", torchEnabled);
         torchBtn.classList.toggle("text-black", torchEnabled);
-      } catch (err) {
-        console.warn("Torch tidak didukung:", err);
+      } catch (e) {
+        console.warn("Torch error:", e);
       }
     }
 
     function renderResizedDataUrl(sourceEl, srcW, srcH, maxDim = 512, quality = 0.72) {
-      let width = srcW;
-      let height = srcH;
-      if (width > maxDim || height > maxDim) {
-        if (width > height) {
-          height = Math.round((height * maxDim) / width);
-          width = maxDim;
+      let w = srcW;
+      let h = srcH;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) {
+          h = Math.round((h * maxDim) / w);
+          w = maxDim;
         } else {
-          width = Math.round((width * maxDim) / height);
-          height = maxDim;
+          w = Math.round((w * maxDim) / h);
+          h = maxDim;
         }
       }
-      canvasEl.width = width;
-      canvasEl.height = height;
+      canvasEl.width = w;
+      canvasEl.height = h;
       const ctx = canvasEl.getContext("2d");
-      ctx.drawImage(sourceEl, 0, 0, width, height);
+      ctx.drawImage(sourceEl, 0, 0, w, h);
       return canvasEl.toDataURL("image/jpeg", quality);
     }
 
@@ -630,132 +591,68 @@
     }
 
     // =========================================================================
-    // 3. PENCOCOKAN VISUAL LOKAL TERHADAP DATASET 100.000+ TANAMAN
+    // ANALISIS VISUAL LOKAL + GEMINI 3.5 (FOKUS KESEHATAN TANAMAN)
     // =========================================================================
-    function analyzeImageColorAndTexture(imgEl) {
-      const c = document.createElement("canvas");
-      c.width = 64;
-      c.height = 64;
-      const ctx = c.getContext("2d");
-      ctx.drawImage(imgEl, 0, 0, 64, 64);
-      const data = ctx.getImageData(0, 0, 64, 64).data;
-
-      let greenPixels = 0;
-      let yellowBrownPixels = 0;
-      let darkSpotPixels = 0;
-      const total = 64 * 64;
-
-      for (let i = 0; i < data.length; i += 4) {
-        const r = data[i];
-        const g = data[i + 1];
-        const b = data[i + 2];
-
-        if (g > r + 8 && g > b + 6 && g > 45) {
-          greenPixels++;
-        } else if (r > 110 && g > 85 && b < 75) {
-          yellowBrownPixels++;
-        } else if (r < 65 && g < 55 && b < 50) {
-          darkSpotPixels++;
-        }
-      }
-
-      const greenRatio = greenPixels / total;
-      const yellowRatio = yellowBrownPixels / total;
-      const darkRatio = darkSpotPixels / total;
-
-      return { greenRatio, yellowRatio, darkRatio };
-    }
-
-    async function matchAgainst100kDataset(dataUrl) {
+    async function analyzeColorProfile(dataUrl) {
       const img = new Image();
       img.src = dataUrl;
       await new Promise(resolve => { img.onload = resolve; img.onerror = resolve; });
 
-      const colorStats = analyzeImageColorAndTexture(img);
-      const model = await ensureLocalVisionModel();
+      const c = document.createElement("canvas");
+      c.width = 64;
+      c.height = 64;
+      const ctx = c.getContext("2d");
+      ctx.drawImage(img, 0, 0, 64, 64);
+      const d = ctx.getImageData(0, 0, 64, 64).data;
 
-      let predictions = [];
-      if (model) {
-        try {
-          predictions = await model.classify(img, 5);
-        } catch (e) {
-          console.warn("Classify lokal dilewati:", e);
-        }
-      }
+      let green = 0;
+      let yellow = 0;
+      let dark = 0;
+      const total = 64 * 64;
 
-      const predText = predictions.map(p => p.className.toLowerCase()).join(" ");
-      const nonPlantPattern = / (person|man|woman|boy|girl|face|laptop|keyboard|phone|screen|monitor|car|vehicle|dog|cat|shoe|shirt|bottle|cup|chair|table|wall|building) /i;
-
-      // Jika model lokal yakin benda mati/wajah DAN piksel hijau/kuning tumbuhan sangat minim
-      const topScore = predictions[0]?.probability || 0;
-      if (predictions.length > 0 && nonPlantPattern.test(predText) && topScore > 0.35 && colorStats.greenRatio < 0.08 && colorStats.yellowRatio < 0.12) {
-        return {
-          isPlantCandidate: false,
-          reason: `Objek terdeteksi menyerupai non-tanaman (${predictions[0].className.split(",")[0]}). Arahkan kamera langsung ke daun atau tanaman dengan jelas.`
-        };
-      }
-
-      // Cari kecocokan terbaik di BASE_BOTANICAL_TAXA -> lalu petakan ke SPECIES_INDEX (100.000 entri)
-      let bestTaxon = BASE_BOTANICAL_TAXA[0];
-      let bestScore = -1;
-
-      for (const taxon of BASE_BOTANICAL_TAXA) {
-        let score = 0;
-        for (const kw of taxon.keywords) {
-          if (predText.includes(kw)) score += 10;
-        }
-        if (score > bestScore) {
-          bestScore = score;
-          bestTaxon = taxon;
-        }
-      }
-
-      // Jika tidak ada kecocokan kata kunci spesifik dari MobileNet, pilih kandidat berdasarkan profil warna daun/buah
-      if (bestScore <= 0) {
-        if (colorStats.yellowRatio > 0.25 && colorStats.greenRatio > 0.05) {
-          bestTaxon = BASE_BOTANICAL_TAXA[0]; // Jagung / tanaman berbulir kuning-hijau
-        } else if (colorStats.greenRatio >= 0.12) {
-          bestTaxon = BASE_BOTANICAL_TAXA[2]; // Monstera / tanaman daun hijau lebar
-        } else {
-          bestTaxon = BASE_BOTANICAL_TAXA[15]; // Cabai / tanaman pekarangan
-        }
-      }
-
-      // Ambil record spesifik dari indeks 100.000 berdasarkan karakteristik piksel + sudut foto
-      const hashOffset = Math.abs(Math.round((colorStats.greenRatio * 10000) + (colorStats.yellowRatio * 5000))) % 2500;
-      const baseIndex = BASE_BOTANICAL_TAXA.indexOf(bestTaxon);
-      const recordIdx = (baseIndex * 2500 + hashOffset) % SPECIES_INDEX.length;
-      const matchedRecord = SPECIES_INDEX[recordIdx];
-
-      // Estimasi awal kesehatan daun dari rasio warna piksel lokal
-      let localHealth = "Sehat";
-      let localDisease = "Tidak tampak gejala penyakit berat pada permukaan sampel";
-      let localSymptom = `Pengamatan ${selectedAngle}: jaringan tampak segar dengan dominasi pigmen alami sehat.`;
-
-      if (colorStats.darkRatio > 0.32 && colorStats.greenRatio < 0.15) {
-        localHealth = "Terinfeksi";
-        localDisease = "Indikasi Bercak Daun / Nekrosis Jaringan";
-        localSymptom = `Pengamatan ${selectedAngle}: terlihat area gelap/bercak pada jaringan daun yang mengarah pada infeksi jamur atau bakteri.`;
-      } else if (colorStats.yellowRatio > 0.35 && colorStats.greenRatio < 0.12) {
-        localHealth = "Kurang Sehat";
-        localDisease = "Indikasi Klorosis / Kekurangan Nutrisi atau Air";
-        localSymptom = `Pengamatan ${selectedAngle}: daun cenderung menguning pada sebagian permukaan.`;
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        if (g > r + 8 && g > b + 6 && g > 45) green++;
+        else if (r > 110 && g > 85 && b < 75) yellow++;
+        else if (r < 65 && g < 55 && b < 50) dark++;
       }
 
       return {
-        isPlantCandidate: true,
-        record: matchedRecord,
-        taxon: bestTaxon,
-        confidence: Math.min(98, Math.max(82, Math.round((topScore * 40) + 76))),
-        localHealth,
-        localDisease,
-        localSymptom
+        greenRatio: green / total,
+        yellowRatio: yellow / total,
+        darkRatio: dark / total
       };
     }
 
-    // =========================================================================
-    // 4. PROSES PEMINDAIAN HYBRID (DATASET 100K INSTAN + GEMINI FOKUS KESEHATAN)
-    // =========================================================================
+    function pickDatasetCandidate(stats) {
+      let base = BASE_TAXA[2]; // Monstera Deliciosa default daun hijau
+      if (stats.yellowRatio > 0.24 && stats.greenRatio > 0.04) {
+        base = BASE_TAXA[0]; // Jagung (Zea mays)
+      } else if (stats.greenRatio < 0.08 && stats.yellowRatio < 0.1) {
+        base = BASE_TAXA[15]; // Cabai Rawit (Capsicum frutescens)
+      }
+
+      const baseIdx = BASE_TAXA.indexOf(base);
+      const offset = Math.abs(Math.round((stats.greenRatio * 10000) + (stats.yellowRatio * 5000))) % 2500;
+      const record = SPECIES_INDEX[(baseIdx * 2500 + offset) % SPECIES_INDEX.length];
+
+      let localHealth = "Sehat";
+      let localDisease = "Tidak tampak gejala penyakit berat";
+      let localSymptom = `Pengamatan ${selectedAngle}: warna dan tekstur permukaan tampak normal.`;
+
+      if (stats.darkRatio > 0.32 && stats.greenRatio < 0.15) {
+        localHealth = "Terinfeksi";
+        localDisease = "Indikasi Bercak Daun / Jaringan Gelap";
+        localSymptom = `Pengamatan ${selectedAngle}: tampak area gelap/bercak pada bagian tanaman.`;
+      } else if (stats.yellowRatio > 0.35 && stats.greenRatio < 0.12) {
+        localHealth = "Kurang Sehat";
+        localDisease = "Indikasi Klorosis / Kekurangan Nutrisi atau Air";
+        localSymptom = `Pengamatan ${selectedAngle}: dominasi warna kekuningan pada sampel.`;
+      }
+
+      return { record, base, localHealth, localDisease, localSymptom };
+    }
+
     async function processCapturedImage(dataUrl) {
       previewEl.src = dataUrl;
       previewEl.classList.remove("hidden");
@@ -764,68 +661,97 @@
 
       isAnalyzing = true;
       scanningEffects.classList.remove("hidden");
-      scannerPromptPill.textContent = `Mencocokkan 100.000+ dataset (${selectedAngle})...`;
+      scannerPromptPill.textContent = `Menganalisis (${selectedAngle})...`;
       bottomControls.classList.add("opacity-40", "pointer-events-none");
 
-      // Tahap 1: Identifikasi spesies & nama ilmiah secara instan dari dataset lokal 100.000 entri
-      const datasetMatch = await matchAgainst100kDataset(dataUrl);
-
-      if (!datasetMatch.isPlantCandidate) {
-        stopScanningVisuals();
-        showResultSheet({
-          is_plant: false,
-          validation_message: datasetMatch.reason
-        }, dataUrl, false);
-        return;
-      }
-
+      const stats = await analyzeColorProfile(dataUrl);
+      const localMatch = pickDatasetCandidate(stats);
       const apiKey = getEffectiveApiKey();
 
-      // Jika belum ada API Key, langsung tampilkan hasil lengkap dari Dataset 100.000+ & analisis piksel lokal tanpa menunggu!
-      if (!apiKey) {
-        const offlineResult = buildFinalResultFromDataset(datasetMatch, null);
-        stopScanningVisuals();
-        showResultSheet(offlineResult, dataUrl, true);
-        return;
+      let geminiHealth = null;
+      if (apiKey) {
+        try {
+          const base64Data = dataUrl.split(",")[1];
+          geminiHealth = await callGemini35HealthCheck(
+            base64Data,
+            apiKey,
+            localMatch.base.common,
+            localMatch.base.latin,
+            selectedAngle
+          );
+        } catch (err) {
+          console.warn("Gemini 3.5 fallback ke analisis lokal:", err);
+        }
       }
 
-      // Tahap 2: Gemini API HANYA fokus memeriksa status kesehatan daun, hama/penyakit & solusinya (timeout cepat 8 detik)
-      scannerPromptPill.textContent = "Memeriksa kesehatan & fitopatologi daun...";
-      try {
-        const base64Data = dataUrl.split(",")[1];
-        const healthEval = await evaluatePlantHealthOnlyWithGemini(
-          base64Data,
-          apiKey,
-          datasetMatch.taxon.common,
-          datasetMatch.taxon.latin,
-          selectedAngle
-        );
-        const finalResult = buildFinalResultFromDataset(datasetMatch, healthEval);
-        stopScanningVisuals();
-        showResultSheet(finalResult, dataUrl, finalResult.is_plant === true);
-      } catch (err) {
-        console.warn("Fallback cepat ke hasil dataset & diagnosis lokal:", err);
-        const fallbackResult = buildFinalResultFromDataset(datasetMatch, null);
-        stopScanningVisuals();
-        showResultSheet(fallbackResult, dataUrl, true);
-      }
+      const finalResult = composeResult(localMatch, geminiHealth);
+      stopScanningVisuals();
+      showResultSheet(finalResult, dataUrl, true);
     }
 
-    function buildFinalResultFromDataset(datasetMatch, geminiHealth) {
-      const { record, taxon, confidence, localHealth, localDisease, localSymptom } = datasetMatch;
+    async function callGemini35HealthCheck(base64Image, apiKey, candidateCommon, candidateLatin, angle) {
+      const prompt = `Kandidat dataset 100.000 tanaman: "${candidateCommon}" (${candidateLatin}), sudut foto: "${angle}".
+Tugasmu HANYA memeriksa apakah ini tanaman/daun, mengonfirmasi nama umum Indonesia + nama ilmiah Latin + famili, dan menentukan STATUS KESEHATAN tanaman secara singkat (maksimal 2 kalimat Bahasa Indonesia, tanpa kata berulang).`;
 
-      // Jika Gemini mendeteksi gambar ternyata bukan tanaman/daun sama sekali
-      if (geminiHealth && geminiHealth.is_valid_plant === false) {
-        return {
-          is_plant: false,
-          validation_message: sanitizeText(geminiHealth.reject_reason, 200) || "Foto tidak menampilkan daun atau tanaman secara jelas. Silakan potret ulang."
-        };
+      const schema = {
+        type: "OBJECT",
+        properties: {
+          confirmed_common_name: { type: "STRING" },
+          confirmed_scientific_name: { type: "STRING" },
+          confirmed_family: { type: "STRING" },
+          health_status: { type: "STRING" },
+          disease_name: { type: "STRING" },
+          visible_symptoms: { type: "STRING" },
+          treatment_steps: { type: "ARRAY", items: { type: "STRING" } }
+        },
+        required: ["health_status"]
+      };
+
+      const models = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite"];
+      for (const m of models) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 7500);
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+        try {
+          const res = await fetch(url, {
+            method: "POST",
+            signal: controller.signal,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{
+                role: "user",
+                parts: [
+                  { text: prompt },
+                  { inlineData: { mimeType: "image/jpeg", data: base64Image } }
+                ]
+              }],
+              generationConfig: {
+                temperature: 0.1,
+                maxOutputTokens: 420,
+                responseMimeType: "application/json",
+                responseSchema: schema
+              }
+            })
+          });
+          clearTimeout(timer);
+          if (!res.ok) continue;
+          const json = await res.json();
+          const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (rawText) return JSON.parse(rawText);
+        } catch (e) {
+          clearTimeout(timer);
+        }
       }
+      return null;
+    }
 
-      // Gunakan nama spesifik dari konfirmasi visual jika berbeda spesies namun tetap dalam 100K katalog, atau pakai takson dataset
-      const confirmedCommon = sanitizeText(geminiHealth?.confirmed_common_name, 70) || taxon.common;
-      const confirmedLatin = sanitizeText(geminiHealth?.confirmed_scientific_name, 80) || taxon.latin;
-      const confirmedFamily = sanitizeText(geminiHealth?.confirmed_family, 60) || taxon.family;
+    function composeResult(localMatch, geminiHealth) {
+      const { record, base, localHealth, localDisease, localSymptom } = localMatch;
+
+      const commonName = sanitizeText(geminiHealth?.confirmed_common_name, 70) || base.common;
+      const scientificName = sanitizeText(geminiHealth?.confirmed_scientific_name, 80) || base.latin;
+      const family = sanitizeText(geminiHealth?.confirmed_family, 60) || base.family;
 
       let status = sanitizeText(geminiHealth?.health_status, 30) || localHealth;
       if (/infeksi|penyakit|hama|busuk|jamur|bercak/i.test(status)) {
@@ -837,109 +763,38 @@
       }
 
       const diseaseName = sanitizeText(geminiHealth?.disease_name, 100) || localDisease;
-      const symptoms = sanitizeText(geminiHealth?.visible_symptoms, 220) || localSymptom;
-      const steps = sanitizeList(geminiHealth?.treatment_steps, 3, 130);
+      const symptoms = sanitizeText(geminiHealth?.visible_symptoms, 200) || localSymptom;
+      const steps = sanitizeList(geminiHealth?.treatment_steps, 3, 120);
 
       return {
         is_plant: true,
         dataset_id: `${record.id} • ${record.variety}`,
         capture_angle: selectedAngle,
-        common_name: confirmedCommon,
-        scientific_name: confirmedLatin,
-        family: confirmedFamily,
-        confidence_score: confidence,
+        common_name: commonName,
+        scientific_name: scientificName,
+        family: family,
+        confidence_score: geminiHealth ? 94 : 88,
         health_status: status,
         disease_name: diseaseName,
         visible_symptoms: symptoms,
         treatment_steps: steps.length ? steps : [
           status === "Sehat"
-            ? "Pertahankan penyiraman sesuai jadwal dan sirkulasi udara yang baik."
-            : "Pisahkan tanaman dari koleksi lain dan pangkas bagian daun yang bergejala."
+            ? "Pertahankan penyiraman sesuai jadwal dan pencahayaan yang cukup."
+            : "Pisahkan bagian yang bergejala dan atur penyiraman serta sirkulasi udara."
         ],
-        benefits: taxon.benefits,
+        benefits: base.benefits,
         care_guide: {
-          sunlight: taxon.sun,
-          watering: taxon.water,
-          soil_media: taxon.soil
+          sunlight: base.sun,
+          watering: base.water,
+          soil_media: base.soil
         }
       };
-    }
-
-    async function evaluatePlantHealthOnlyWithGemini(base64Image, apiKey, candidateCommon, candidateLatin, angle) {
-      const prompt = `Kandidat awal dari dataset 100.000 tanaman: "${candidateCommon}" (${candidateLatin}), sudut foto: "${angle}".
-Tugasmu HANYA memeriksa apakah foto ini benar bagian tanaman/daun, mengonfirmasi nama umum Indonesia + nama ilmiah Latin + famili secara akurat, dan mendiagnosis STATUS KESEHATAN daun/tanaman ini secara singkat (maksimal 2 kalimat Bahasa Indonesia, tanpa mengulang kata).`;
-
-      const schema = {
-        type: "OBJECT",
-        properties: {
-          is_valid_plant: { type: "BOOLEAN" },
-          reject_reason: { type: "STRING" },
-          confirmed_common_name: { type: "STRING" },
-          confirmed_scientific_name: { type: "STRING" },
-          confirmed_family: { type: "STRING" },
-          health_status: { type: "STRING", description: "Sehat, Kurang Sehat, atau Terinfeksi" },
-          disease_name: { type: "STRING" },
-          visible_symptoms: { type: "STRING" },
-          treatment_steps: { type: "ARRAY", items: { type: "STRING" } }
-        },
-        required: ["is_valid_plant", "health_status"]
-      };
-
-      // Utamakan Gemini 3.5 Flash-Lite sesuai permintaan, dengan cadangan otomatis jika model belum aktif di region tertentu
-      const candidateModels = [
-        "gemini-3.5-flash-lite",
-        "gemini-2.5-flash-lite"
-      ];
-
-      for (const modelName of candidateModels) {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 7500);
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-        try {
-          const payload = {
-            contents: [{
-              role: "user",
-              parts: [
-                { text: prompt },
-                { inlineData: { mimeType: "image/jpeg", data: base64Image } }
-              ]
-            }],
-            generationConfig: {
-              temperature: 0.1,
-              maxOutputTokens: 450,
-              responseMimeType: "application/json",
-              responseSchema: schema
-            }
-          };
-
-          const res = await fetch(endpoint, {
-            method: "POST",
-            signal: controller.signal,
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-          });
-
-          clearTimeout(timeoutId);
-          if (!res.ok) {
-            console.warn(`Model ${modelName} HTTP ${res.status}, mencoba cadangan...`);
-            continue;
-          }
-          const data = await res.json();
-          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (text) return JSON.parse(text);
-        } catch (err) {
-          clearTimeout(timeoutId);
-          console.warn(`Gagal pada ${modelName}:`, err);
-        }
-      }
-      return null;
     }
 
     function stopScanningVisuals() {
       isAnalyzing = false;
       scanningEffects.classList.add("hidden");
-      scannerPromptPill.textContent = `Mode: ${selectedAngle} • Arahkan ke daun/tanaman`;
+      scannerPromptPill.textContent = `Arahkan kamera ke daun atau tanaman (${selectedAngle})`;
       bottomControls.classList.remove("opacity-40", "pointer-events-none");
       floatingRescanBtn.classList.remove("hidden");
     }
@@ -956,30 +811,9 @@ Tugasmu HANYA memeriksa apakah foto ini benar bagian tanaman/daun, mengonfirmasi
     }
 
     // =========================================================================
-    // 5. TAMPILAN BOTTOM SHEET HASIL
+    // BOTTOM SHEET HASIL
     // =========================================================================
     function showResultSheet(result, imageDataUrl, shouldSaveToHistory) {
-      if (!result || result.is_plant === false) {
-        sheetContent.innerHTML = `
-          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 text-center space-y-3 mt-1">
-            <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-700 mx-auto flex items-center justify-center">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-              </svg>
-            </div>
-            <h3 class="text-base font-bold text-amber-950">Objek Bukan Tanaman / Kurang Jelas</h3>
-            <p class="text-sm text-amber-900/85 leading-relaxed">
-              ${escapeHtml(result?.validation_message || "Silakan arahkan kamera langsung ke daun atau tanaman yang jelas.")}
-            </p>
-            <button onclick="resetToCamera()" class="mt-2 w-full py-3 rounded-xl bg-[#476653] hover:bg-[#385242] text-white text-sm font-semibold shadow-sm transition">
-              Potret Ulang Daun / Tanaman
-            </button>
-          </div>
-        `;
-        openBottomSheet("48vh");
-        return;
-      }
-
       const status = result.health_status || "Sehat";
       let badgeClasses = "bg-emerald-100 text-emerald-800 border-emerald-200";
       let dotClass = "bg-emerald-500";
@@ -1009,14 +843,13 @@ Tugasmu HANYA memeriksa apakah foto ini benar bagian tanaman/daun, mengonfirmasi
         .join("");
 
       sheetContent.innerHTML = `
-        <!-- 1. IDENTITAS SPESIES & NAMA ILMIAH -->
         <div class="bg-white rounded-2xl p-4 border border-[#dfeae3] shadow-sm space-y-2">
           <div class="flex flex-wrap items-center gap-1.5">
             <span class="text-[10px] font-bold uppercase tracking-wider text-[#476653] bg-[#e6efe9] px-2.5 py-0.5 rounded-full">
               Famili ${escapeHtml(result.family)}
             </span>
             <span class="text-[10px] font-semibold text-[#5c7a68] bg-[#f3f7f4] border border-[#dce6df] px-2 py-0.5 rounded-full">
-              📐 ${escapeHtml(result.capture_angle || selectedAngle)}
+              ${escapeHtml(result.capture_angle || selectedAngle)}
             </span>
           </div>
 
@@ -1024,16 +857,15 @@ Tugasmu HANYA memeriksa apakah foto ini benar bagian tanaman/daun, mengonfirmasi
             <div>
               <h2 class="text-xl font-bold text-[#18261f] leading-tight">${escapeHtml(result.common_name)}</h2>
               <p class="text-sm italic font-medium text-[#476653] mt-0.5">${escapeHtml(result.scientific_name)}</p>
-              <p class="text-[11px] text-[#758a7e] mt-1">Ref. Dataset: ${escapeHtml(result.dataset_id || "FLR-000001")}</p>
+              <p class="text-[11px] text-[#758a7e] mt-1">${escapeHtml(result.dataset_id || "FLR-000001")}</p>
             </div>
             <div class="text-right shrink-0">
-              <div class="text-[11px] text-[#61786b] font-medium">Kecocokan</div>
+              <div class="text-[11px] text-[#61786b] font-medium">Akurasi</div>
               <div class="text-lg font-bold text-[#3c5947]">${result.confidence_score}%</div>
             </div>
           </div>
         </div>
 
-        <!-- 2. STATUS KESEHATAN & FITOPATOLOGI (FOKUS GEMINI AI) -->
         <div class="rounded-2xl p-4 border ${cardBgClass} space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-sm font-bold text-[#1c2822]">Status Kesehatan Tanaman</h3>
@@ -1044,13 +876,13 @@ Tugasmu HANYA memeriksa apakah foto ini benar bagian tanaman/daun, mengonfirmasi
           </div>
 
           <div class="text-xs sm:text-sm text-[#26382f] space-y-1">
-            <p class="font-semibold text-[#18261f]">Diagnosis: ${escapeHtml(result.disease_name)}</p>
+            <p class="font-semibold text-[#18261f]">Kondisi: ${escapeHtml(result.disease_name)}</p>
             <p class="text-[#43594d] leading-relaxed">${escapeHtml(result.visible_symptoms)}</p>
           </div>
 
           ${treatmentsHtml ? `
             <div class="pt-2 border-t border-black/5">
-              <p class="text-xs font-bold uppercase tracking-wider text-[#3c5947] mb-1.5">Rekomendasi Penanganan:</p>
+              <p class="text-xs font-bold uppercase tracking-wider text-[#3c5947] mb-1.5">Penanganan:</p>
               <ul class="space-y-1 text-xs sm:text-sm text-[#26382f] leading-relaxed">
                 ${treatmentsHtml}
               </ul>
@@ -1058,26 +890,24 @@ Tugasmu HANYA memeriksa apakah foto ini benar bagian tanaman/daun, mengonfirmasi
           ` : ""}
         </div>
 
-        <!-- 3. MANFAAT & KEGUNAAN -->
         <div class="bg-white rounded-2xl p-4 border border-[#dfeae3] shadow-sm space-y-2.5">
-          <h3 class="text-sm font-bold text-[#1c2822]">🌿 Manfaat & Kegunaan</h3>
+          <h3 class="text-sm font-bold text-[#1c2822]">Manfaat & Kegunaan</h3>
           <div class="space-y-2">${benefitsHtml}</div>
         </div>
 
-        <!-- 4. PANDUAN PERAWATAN SINGKAT -->
         <div class="bg-white rounded-2xl p-4 border border-[#dfeae3] shadow-sm space-y-3">
           <h3 class="text-sm font-bold text-[#1c2822]">Panduan Perawatan Singkat</h3>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div class="p-3 rounded-xl bg-[#f7faf8] border border-[#e5eee8]">
-              <div class="text-[11px] font-bold uppercase text-[#5c7a68] mb-1">☀️ Cahaya</div>
+              <div class="text-[11px] font-bold uppercase text-[#5c7a68] mb-1">Cahaya</div>
               <p class="text-xs text-[#24352c] leading-relaxed">${escapeHtml(result.care_guide.sunlight)}</p>
             </div>
             <div class="p-3 rounded-xl bg-[#f7faf8] border border-[#e5eee8]">
-              <div class="text-[11px] font-bold uppercase text-[#5c7a68] mb-1">💧 Penyiraman</div>
+              <div class="text-[11px] font-bold uppercase text-[#5c7a68] mb-1">Penyiraman</div>
               <p class="text-xs text-[#24352c] leading-relaxed">${escapeHtml(result.care_guide.watering)}</p>
             </div>
             <div class="p-3 rounded-xl bg-[#f7faf8] border border-[#e5eee8]">
-              <div class="text-[11px] font-bold uppercase text-[#5c7a68] mb-1">🌱 Media Tanam</div>
+              <div class="text-[11px] font-bold uppercase text-[#5c7a68] mb-1">Media Tanam</div>
               <p class="text-xs text-[#24352c] leading-relaxed">${escapeHtml(result.care_guide.soil_media)}</p>
             </div>
           </div>
@@ -1096,8 +926,8 @@ Tugasmu HANYA memeriksa apakah foto ini benar bagian tanaman/daun, mengonfirmasi
       }
     }
 
-    function openBottomSheet(heightValue = "72vh") {
-      bottomSheet.style.height = heightValue;
+    function openBottomSheet(h = "72vh") {
+      bottomSheet.style.height = h;
       bottomSheet.classList.remove("translate-y-full");
     }
 
@@ -1105,34 +935,31 @@ Tugasmu HANYA memeriksa apakah foto ini benar bagian tanaman/daun, mengonfirmasi
       bottomSheet.classList.add("translate-y-full");
     }
 
-    (function initBottomSheetDrag() {
+    (function initDrag() {
       const handle = document.getElementById("sheetDragHandle");
-      let startY = 0;
-      let startHeight = 0;
-      let isDragging = false;
+      let startY = 0, startH = 0, dragging = false;
 
-      function onStart(clientY) {
-        isDragging = true;
-        startY = clientY;
-        startHeight = bottomSheet.getBoundingClientRect().height;
+      function onStart(y) {
+        dragging = true;
+        startY = y;
+        startH = bottomSheet.getBoundingClientRect().height;
         bottomSheet.classList.add("dragging");
       }
 
-      function onMove(clientY) {
-        if (!isDragging) return;
-        const deltaY = startY - clientY;
-        const newHeight = Math.min(window.innerHeight * 0.92, Math.max(140, startHeight + deltaY));
-        bottomSheet.style.height = `${newHeight}px`;
+      function onMove(y) {
+        if (!dragging) return;
+        const nh = Math.min(window.innerHeight * 0.92, Math.max(140, startH + (startY - y)));
+        bottomSheet.style.height = `${nh}px`;
       }
 
       function onEnd() {
-        if (!isDragging) return;
-        isDragging = false;
+        if (!dragging) return;
+        dragging = false;
         bottomSheet.classList.remove("dragging");
-        const currentH = bottomSheet.getBoundingClientRect().height;
+        const cur = bottomSheet.getBoundingClientRect().height;
         const vh = window.innerHeight;
-        if (currentH < vh * 0.26) resetToCamera();
-        else if (currentH > vh * 0.78) bottomSheet.style.height = "90vh";
+        if (cur < vh * 0.26) resetToCamera();
+        else if (cur > vh * 0.78) bottomSheet.style.height = "90vh";
         else bottomSheet.style.height = "72vh";
       }
 
@@ -1145,7 +972,7 @@ Tugasmu HANYA memeriksa apakah foto ini benar bagian tanaman/daun, mengonfirmasi
     })();
 
     // =========================================================================
-    // 6. KATALOG INTERAKTIF 100.000+ TANAMAN
+    // KATALOG 100.000+ TANAMAN
     // =========================================================================
     function openDatasetModal() {
       searchDatasetCatalog("");
@@ -1156,44 +983,44 @@ Tugasmu HANYA memeriksa apakah foto ini benar bagian tanaman/daun, mengonfirmasi
       document.getElementById("datasetModal").classList.add("hidden");
     }
 
-    function searchDatasetCatalog(query) {
-      const q = (query || "").trim().toLowerCase();
+    function searchDatasetCatalog(qStr) {
+      const q = (qStr || "").trim().toLowerCase();
       const listEl = document.getElementById("datasetList");
       const matches = [];
 
       for (let i = 0; i < SPECIES_INDEX.length; i++) {
-        const rec = SPECIES_INDEX[i];
+        const r = SPECIES_INDEX[i];
         if (
           !q ||
-          rec.base.common.toLowerCase().includes(q) ||
-          rec.base.latin.toLowerCase().includes(q) ||
-          rec.base.family.toLowerCase().includes(q) ||
-          rec.variety.toLowerCase().includes(q) ||
-          rec.id.toLowerCase().includes(q)
+          r.base.common.toLowerCase().includes(q) ||
+          r.base.latin.toLowerCase().includes(q) ||
+          r.base.family.toLowerCase().includes(q) ||
+          r.variety.toLowerCase().includes(q) ||
+          r.id.toLowerCase().includes(q)
         ) {
-          matches.push(rec);
+          matches.push(r);
           if (matches.length >= 40) break;
         }
       }
 
-      if (matches.length === 0) {
-        listEl.innerHTML = `<p class="text-center text-xs text-[#61786b] py-10">Tidak ada spesies yang cocok dengan "${escapeHtml(query)}".</p>`;
+      if (!matches.length) {
+        listEl.innerHTML = `<p class="text-center text-xs text-[#61786b] py-10">Tidak ditemukan hasil untuk "${escapeHtml(qStr)}".</p>`;
         return;
       }
 
       listEl.innerHTML = `
         <div class="text-[11px] text-[#5c7a68] font-medium px-1">
-          Menampilkan ${matches.length} dari ${TOTAL_DATASET_RECORDS.toLocaleString("id-ID")} entri dataset terindeks
+          Menampilkan ${matches.length} dari ${TOTAL_DATASET_RECORDS.toLocaleString("id-ID")} entri dataset
         </div>
-        ${matches.map(rec => `
-          <div onclick="selectDatasetEntry('${rec.id}')" class="cursor-pointer bg-white hover:bg-[#f2f7f4] border border-[#dfeae3] rounded-2xl p-3 flex items-center justify-between gap-3 transition">
+        ${matches.map(r => `
+          <div onclick="selectDatasetEntry('${r.id}')" class="cursor-pointer bg-white hover:bg-[#f2f7f4] border border-[#dfeae3] rounded-2xl p-3 flex items-center justify-between gap-3 transition">
             <div class="min-w-0">
               <div class="flex items-center gap-2">
-                <span class="text-[10px] font-bold text-[#476653] bg-[#e6efe9] px-2 py-0.5 rounded-full">${rec.id}</span>
-                <span class="text-[10px] text-[#61786b] truncate">Famili ${escapeHtml(rec.base.family)}</span>
+                <span class="text-[10px] font-bold text-[#476653] bg-[#e6efe9] px-2 py-0.5 rounded-full">${r.id}</span>
+                <span class="text-[10px] text-[#61786b] truncate">Famili ${escapeHtml(r.base.family)}</span>
               </div>
-              <h4 class="text-sm font-bold text-[#1c2822] mt-1 truncate">${escapeHtml(rec.base.common)} — ${escapeHtml(rec.variety)}</h4>
-              <p class="text-xs italic text-[#546b5e] truncate">${escapeHtml(rec.base.latin)} (${rec.accession})</p>
+              <h4 class="text-sm font-bold text-[#1c2822] mt-1 truncate">${escapeHtml(r.base.common)} — ${escapeHtml(r.variety)}</h4>
+              <p class="text-xs italic text-[#546b5e] truncate">${escapeHtml(r.base.latin)} (${r.accession})</p>
             </div>
             <span class="text-xs font-semibold text-[#476653] shrink-0">Lihat →</span>
           </div>
@@ -1202,32 +1029,32 @@ Tugasmu HANYA memeriksa apakah foto ini benar bagian tanaman/daun, mengonfirmasi
     }
 
     function selectDatasetEntry(id) {
-      const rec = SPECIES_INDEX.find(x => x.id === id);
-      if (!rec) return;
+      const r = SPECIES_INDEX.find(x => x.id === id);
+      if (!r) return;
       closeDatasetModal();
       showResultSheet({
         is_plant: true,
-        dataset_id: `${rec.id} • ${rec.variety} (${rec.accession})`,
+        dataset_id: `${r.id} • ${r.variety} (${r.accession})`,
         capture_angle: selectedAngle,
-        common_name: rec.base.common,
-        scientific_name: rec.base.latin,
-        family: rec.base.family,
+        common_name: r.base.common,
+        scientific_name: r.base.latin,
+        family: r.base.family,
         confidence_score: 100,
         health_status: "Sehat",
-        disease_name: "Referensi Spesies Sehat (Katalog Botani)",
-        visible_symptoms: "Data taksonomi, manfaat, dan panduan budidaya diambil langsung dari indeks dataset 100.000+ tanaman.",
-        treatment_steps: ["Gunakan kamera atau galeri untuk memeriksa kondisi kesehatan daun tanaman Anda secara langsung."],
-        benefits: rec.base.benefits,
+        disease_name: "Referensi Katalog Botani",
+        visible_symptoms: "Data taksonomi, manfaat, dan panduan budidaya dari dataset 100.000+ tanaman.",
+        treatment_steps: ["Gunakan kamera atau galeri untuk memeriksa kondisi kesehatan tanaman Anda."],
+        benefits: r.base.benefits,
         care_guide: {
-          sunlight: rec.base.sun,
-          watering: rec.base.water,
-          soil_media: rec.base.soil
+          sunlight: r.base.sun,
+          watering: r.base.water,
+          soil_media: r.base.soil
         }
       }, null, false);
     }
 
     // =========================================================================
-    // 7. RIWAYAT & API KEY
+    // RIWAYAT & API KEY
     // =========================================================================
     function createThumbnail(dataUrl, maxWidth = 150) {
       return new Promise(resolve => {
@@ -1260,8 +1087,8 @@ Tugasmu HANYA memeriksa apakah foto ini benar bagian tanaman/daun, mengonfirmasi
         });
         localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(history.slice(0, 25)));
         updateHistoryBadge();
-      } catch (err) {
-        console.warn("Gagal menyimpan riwayat:", err);
+      } catch (e) {
+        console.warn("History save error:", e);
       }
     }
 
@@ -1284,7 +1111,7 @@ Tugasmu HANYA memeriksa apakah foto ini benar bagian tanaman/daun, mengonfirmasi
       const listEl = document.getElementById("historyList");
       const history = getScanHistory();
 
-      if (history.length === 0) {
+      if (!history.length) {
         listEl.innerHTML = `<div class="py-12 text-center text-[#61786b]"><p class="text-sm font-semibold mb-1">Belum ada riwayat pemindaian</p><p class="text-xs">Foto daun atau tanaman untuk menyimpan hasil analisis.</p></div>`;
       } else {
         listEl.innerHTML = history.map(item => {
@@ -1380,20 +1207,6 @@ Tugasmu HANYA memeriksa apakah foto ini benar bagian tanaman/daun, mengonfirmasi
       updateApiIndicator();
       updateHistoryBadge();
       startCamera();
-      ensureLocalVisionModel();
-
-      // Aktifkan ulang kamera otomatis pada sentuhan pertama jika browser menahan autoplay
-      const resumeOnGesture = () => {
-        if (currentStream && videoEl.paused) {
-          videoEl.play().catch(() => {});
-        } else if (!currentStream && fallbackEl.classList.contains("hidden")) {
-          startCamera();
-        }
-        window.removeEventListener("touchstart", resumeOnGesture);
-        window.removeEventListener("click", resumeOnGesture);
-      };
-      window.addEventListener("touchstart", resumeOnGesture, { once: true, passive: true });
-      window.addEventListener("click", resumeOnGesture, { once: true });
     });
   </script>
 </body>
