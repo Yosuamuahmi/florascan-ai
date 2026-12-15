@@ -110,7 +110,7 @@
       <div class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-white shadow-sm">
         <span class="w-2.5 h-2.5 rounded-full bg-[#86efac] shadow-[0_0_8px_#86efac]"></span>
         <span class="text-sm font-semibold tracking-tight">FloraScan AI</span>
-        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#5c7a68]/70 text-[#d9f9e6]">100K DB</span>
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#5c7a68]/70 text-[#d9f9e6]">100K DB • v2</span>
       </div>
 
       <div class="flex items-center gap-2">
@@ -707,7 +707,7 @@ Tugasmu HANYA memeriksa apakah ini tanaman/daun, mengonfirmasi nama umum Indones
         required: ["health_status"]
       };
 
-      const models = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite"];
+      const models = ["gemini-3.5-flash-lite"];
       for (const m of models) {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 7500);
@@ -1210,4 +1210,4 @@ Tugasmu HANYA memeriksa apakah ini tanaman/daun, mengonfirmasi nama umum Indones
     });
   </script>
 </body>
-  </html>
+</html>
