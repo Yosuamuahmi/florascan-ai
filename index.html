@@ -308,46 +308,566 @@
     // 1. DATASET 100.000+ ENTRI TANAMAN (40 SPESIES x 25 VARIETAS x 100 AKSESI)
     // =========================================================================
     const BASE_TAXA = [
-      { common: "Jagung", latin: "Zea mays", family: "Poaceae", sun: "Matahari penuh (6-8 jam/hari)", water: "2-3 hari sekali, jaga kelembapan saat berbunga", soil: "Tanah gembur subur berdrainase baik", benefits: ["Sumber karbohidrat & serat pangan utama", "Kaya antioksidan lutein & zeaxanthin untuk mata", "Batang & daun dapat diolah menjadi pakan/kompos"] },
-      { common: "Padi", latin: "Oryza sativa", family: "Poaceae", sun: "Matahari penuh sepanjang hari", water: "Tergenang terkendali pada fase vegetatif", soil: "Tanah lempung berliat penahan air", benefits: ["Bahan pangan pokok penghasil beras", "Sekam padi berguna sebagai media tanam poros", "Jerami bermanfaat untuk mulsa organik"] },
-      { common: "Monstera Deliciosa", latin: "Monstera deliciosa", family: "Araceae", sun: "Cahaya terang tidak langsung", water: "1-2 kali seminggu saat permukaan media mengering", soil: "Campuran sekam bakar, cocopeat, perlite & kompos", benefits: ["Tanaman hias indoor estetis berdaun unik", "Membantu menjaga kelembapan udara ruangan", "Meningkatkan kenyamanan visual ruangan"] },
-      { common: "Lidah Mertua", latin: "Dracaena trifasciata", family: "Asparagaceae", sun: "Cahaya redup hingga terang tidak langsung", water: "10-14 hari sekali (tahan kering)", soil: "Media porous (tanah + sekam + pasir malang)", benefits: ["Menyerap polutan udara ruangan", "Melepaskan oksigen pada malam hari", "Mudah dirawat & tahan banting"] },
-      { common: "Lidah Buaya", latin: "Aloe vera", family: "Asphodelaceae", sun: "Cahaya terang hingga matahari pagi langsung", water: "7-10 hari sekali saat media kering", soil: "Pasir malang, sekam bakar & sedikit kompos", benefits: ["Gel daun menenangkan kulit terbakar & iritasi", "Bahan pelembap alami kulit dan rambut", "Minuman herbal penyegar"] },
-      { common: "Sirih Gading", latin: "Epipremnum aureum", family: "Araceae", sun: "Cahaya redup hingga terang tidak langsung", water: "2 kali seminggu atau saat media agak kering", soil: "Tanah gembur + sekam bakar (atau media air)", benefits: ["Penyaring polutan udara ruangan", "Tanaman gantung/rambat dekoratif cepat tumbuh", "Cocok ditanam di pot maupun air"] },
-      { common: "Aglonema", latin: "Aglaonema commutatum", family: "Araceae", sun: "Teduh terang (hindari matahari siang langsung)", water: "2-3 kali seminggu menjaga media lembap", soil: "Sekam fermentasi, cocopeat & humus", benefits: ["Daun bercorak dekoratif bernilai hias tinggi", "Menyerap polutan udara ruangan", "Cocok untuk teras teduh dan indoor"] },
-      { common: "Kuping Gajah", latin: "Anthurium crystallinum", family: "Araceae", sun: "Cahaya teduh terang & kelembapan tinggi", water: "2-3 kali seminggu tanpa menggenang", soil: "Pakis cacah, sekam bakar & humus daun", benefits: ["Daun beludru berurat perak estetis", "Penyejuk mikroklimat teras rumah", "Tanaman hias daun tropis populer"] },
-      { common: "Calathea", latin: "Goeppertia makoyana", family: "Marantaceae", sun: "Teduh terang tanpa matahari langsung", water: "2-3 kali seminggu dengan air bersih", soil: "Cocopeat, sekam bakar & kompos daun", benefits: ["Motif daun simetris artistik", "Aman bagi hewan peliharaan", "Menambah kelembapan alami ruangan"] },
-      { common: "Keladi Hias", latin: "Caladium bicolor", family: "Araceae", sun: "Cahaya pagi lembut atau teduh terang", water: "Siram rutin menjaga tanah lembap", soil: "Tanah humus gembur kaya bahan organik", benefits: ["Warna daun cerah memperindah taman & pot", "Mudah diperbanyak dari umbi", "Cocok untuk teras tropis"] },
-      { common: "Mangga", latin: "Mangifera indica", family: "Anacardiaceae", sun: "Matahari penuh minimal 6 jam/hari", water: "2-3 hari sekali pada tanaman muda", soil: "Tanah lempung berpasir dalam & gembur", benefits: ["Buah kaya vitamin C, vitamin A & serat", "Pohon peneduh pekarangan yang rindang", "Daun muda mengandung antioksidan"] },
-      { common: "Pisang", latin: "Musa paradisiaca", family: "Musaceae", sun: "Matahari penuh & terlindung angin kencang", water: "Setiap 1-2 hari saat kemarau", soil: "Tanah subur kaya kalium dan bahan organik", benefits: ["Buah sumber energi, kalium & vitamin B6", "Daun pisang pembungkus alami makanan", "Jantung pisang dapat diolah menjadi sayur"] },
-      { common: "Pepaya", latin: "Carica papaya", family: "Caricaceae", sun: "Matahari penuh sepanjang hari", water: "2 hari sekali, hindari genangan di pangkal batang", soil: "Tanah gembur berdrainase sangat baik", benefits: ["Buah kaya enzim papain & vitamin C", "Daun pepaya bermanfaat sebagai herbal & sayur", "Cepat berbuah sepanjang tahun"] },
-      { common: "Jambu Biji", latin: "Psidium guajava", family: "Myrtaceae", sun: "Matahari penuh (6-8 jam/hari)", water: "2-3 hari sekali", soil: "Tanah gembur netral kaya kompos", benefits: ["Buah tinggi vitamin C & antioksidan", "Daun jambu biji dikenal sebagai herbal alami", "Cocok untuk tabulampot maupun kebun"] },
-      { common: "Jeruk Nipis", latin: "Citrus × aurantiifolia", family: "Rutaceae", sun: "Matahari penuh minimal 6 jam/hari", water: "2 hari sekali saat tidak hujan", soil: "Tanah gembur berpasir dengan drainase lancar", benefits: ["Sumber vitamin C & asam sitrat segar", "Daun aromatik untuk masakan & minuman", "Mudah dibudidayakan di pot/pekarangan"] },
-      { common: "Cabai Rawit", latin: "Capsicum frutescens", family: "Solanaceae", sun: "Matahari penuh (6-8 jam/hari)", water: "1-2 hari sekali di pagi/sore hari", soil: "Tanah gembur + kompos + sekam bakar", benefits: ["Bumbu dapur utama kaya vitamin C", "Produktif ditanam di polybag", "Panen berkelanjutan"] },
-      { common: "Tomat", latin: "Solanum lycopersicum", family: "Solanaceae", sun: "Matahari penuh (6-8 jam/hari)", water: "Setiap pagi/sore di area perakaran", soil: "Tanah subur gembur kaya kalsium & kompos", benefits: ["Kaya likopen antioksidan & vitamin C", "Sumber kalium dan folat", "Cocok untuk konsumsi segar & masakan"] },
-      { common: "Terung Ungu", latin: "Solanum melongena", family: "Solanaceae", sun: "Matahari penuh", water: "1-2 hari sekali menjaga kelembapan tanah", soil: "Tanah lempung gembur kaya bahan organik", benefits: ["Kaya serat pangan & antioksidan antosianin", "Rendah kalori untuk menu harian", "Mudah ditanam di kebun rumah"] },
-      { common: "Kangkung", latin: "Ipomoea aquatica", family: "Convolvulaceae", sun: "Matahari penuh hingga teduh ringan", water: "Setiap hari menjaga media lembap", soil: "Tanah subur kaya nitrogen atau hidroponik", benefits: ["Sayuran hijau kaya zat besi & vitamin A", "Masa panen cepat (21-30 hari)", "Cocok untuk hidroponik & polybag"] },
-      { common: "Bayam Hijau", latin: "Amaranthus tricolor", family: "Amaranthaceae", sun: "Matahari penuh (4-6 jam/hari)", water: "1-2 kali sehari dalam jumlah sedang", soil: "Tanah gembur kaya kompos matang", benefits: ["Sumber zat besi, kalsium & vitamin K", "Cepat tumbuh dan mudah dirawat", "Sayuran sehari-hari yang bergizi"] },
-      { common: "Selada", latin: "Lactuca sativa", family: "Asteraceae", sun: "Matahari pagi (4-5 jam) atau naungan paranet", water: "Setiap hari agar daun tetap renyah", soil: "Media ringan gembur atau hidroponik", benefits: ["Sayuran segar rendah kalori tinggi serat", "Sumber vitamin K dan folat", "Ideal untuk hidroponik rumahan"] },
-      { common: "Kunyit", latin: "Curcuma longa", family: "Zingiberaceae", sun: "Matahari penuh hingga teduh sebagian", water: "2-3 hari sekali saat tanah mengering", soil: "Tanah gembur berpasir untuk rimpang", benefits: ["Mengandung kurkumin & antioksidan alami", "Bahan herbal & pewarna alami masakan", "Tahan lama disimpan sebagai rimpang"] },
-      { common: "Jahe", latin: "Zingiber officinale", family: "Zingiberaceae", sun: "Teduh sebagian hingga matahari pagi", water: "2-3 hari sekali tanpa menggenang", soil: "Tanah gembur kaya humus dan sekam", benefits: ["Mengandung gingerol penghangat tubuh", "Rempah dapur dan minuman herbal", "Bermanfaat untuk daya tahan tubuh"] },
-      { common: "Serai Dapur", latin: "Cymbopogon citratus", family: "Poaceae", sun: "Matahari penuh", water: "2 hari sekali", soil: "Tanah gembur berdrainase baik", benefits: ["Aroma alami pengusir nyamuk", "Bumbu aromatik masakan & teh herbal", "Mudah tumbuh berumpun"] },
-      { common: "Daun Pandan", latin: "Pandanus amaryllifolius", family: "Pandanaceae", sun: "Teduh terang hingga matahari pagi", water: "2 hari sekali menjaga kelembapan", soil: "Tanah subur lembap kaya kompos", benefits: ["Pengharum dan pewarna hijau alami makanan", "Aroma menenangkan di pekarangan", "Mudah diperbanyak dari anakan"] },
-      { common: "Kemangi", latin: "Ocimum × africanum", family: "Lamiaceae", sun: "Matahari penuh (5-6 jam/hari)", water: "Setiap hari di pagi hari", soil: "Tanah gembur subur berdrainase lancar", benefits: ["Lalapan aromatik kaya flavonoid", "Menyegarkan aroma masakan", "Menarik penyerbuk alami di kebun"] },
-      { common: "Mint", latin: "Mentha × piperita", family: "Lamiaceae", sun: "Cahaya terang hingga teduh parsial", water: "Setiap hari menjaga tanah lembap", soil: "Tanah lembap kaya bahan organik", benefits: ["Aroma mentol menyegarkan", "Bahan minuman herbal & kuliner", "Cepat merambat di pot/media"] },
-      { common: "Mawar", latin: "Rosa chinensis", family: "Rosaceae", sun: "Matahari penuh minimal 6 jam/hari", water: "Setiap pagi di pangkal batang", soil: "Tanah subur gembur + kompos + sekam", benefits: ["Tanaman hias bunga bernilai estetika tinggi", "Kelopak dapat diolah menjadi air mawar/teh", "Mempercantik taman dan pot"] },
-      { common: "Melati Putih", latin: "Jasminum sambac", family: "Oleaceae", sun: "Matahari penuh hingga teduh ringan", water: "1-2 hari sekali", soil: "Tanah gembur netral kaya kompos", benefits: ["Bunga harum untuk teh & aromaterapi", "Berbunga sepanjang tahun", "Cocok untuk pot atau pagar tanaman"] },
-      { common: "Anggrek Bulan", latin: "Phalaenopsis amabilis", family: "Orchidaceae", sun: "Cahaya terang tersaring (bukan matahari langsung)", water: "2 kali seminggu saat akar keperakan", soil: "Arang kayu, kulit pinus & moss", benefits: ["Bunga hias elegan tahan lama", "Tanaman epifit hias teras", "Perawatan terukur dengan media poros"] },
-      { common: "Kamboja Jepang", latin: "Adenium obesum", family: "Apocynaceae", sun: "Matahari penuh sepanjang hari", water: "4-6 hari sekali saat media kering", soil: "Pasir malang, sekam bakar & kompos", benefits: ["Bonsai berbunga cerah dengan bonggol unik", "Tahan panas dan kekeringan", "Estetika tinggi untuk halaman"] },
-      { common: "Bougenville", latin: "Bougainvillea spectabilis", family: "Nyctaginaceae", sun: "Matahari penuh minimal 6-8 jam/hari", water: "2-3 hari sekali", soil: "Tanah gembur berpasir drainase cepat", benefits: ["Seludang bunga warna-warni rimbun", "Tahan cuaca panas terik", "Cocok untuk rambatan atau bonsai"] },
-      { common: "Bunga Sepatu", latin: "Hibiscus rosa-sinensis", family: "Malvaceae", sun: "Matahari penuh", water: "1-2 hari sekali", soil: "Tanah subur gembur berdrainase baik", benefits: ["Bunga hias tropis cerah", "Daun/bunga dimanfaatkan secara tradisional", "Tanaman pagar hidup yang rimbun"] },
-      { common: "Lavender", latin: "Lavandula angustifolia", family: "Lamiaceae", sun: "Matahari penuh (6+ jam/hari)", water: "3-4 hari sekali saat permukaan kering", soil: "Media berpasir dengan drainase cepat", benefits: ["Aroma alami pengusir nyamuk", "Aromaterapi untuk relaksasi", "Tanaman hias aromatik"] },
-      { common: "Kaktus Mini", latin: "Mammillaria elongata", family: "Cactaceae", sun: "Cahaya terang hingga matahari pagi", water: "10-14 hari sekali sedikit saja", soil: "80% pasir malang/perlite + 20% kompos", benefits: ["Tanaman hias meja hemat air", "Perawatan praktis", "Cocok untuk ruang kerja/rak"] },
-      { common: "Puring", latin: "Codiaeum variegatum", family: "Euphorbiaceae", sun: "Matahari penuh agar warna tajam", water: "2 hari sekali", soil: "Tanah gembur kaya kompos drainase baik", benefits: ["Corak daun warna-warni eksotis", "Tahan panas matahari langsung", "Menyerap debu di halaman"] },
-      { common: "Palem Kuning", latin: "Chrysalidocarpus lutescens", family: "Arecaceae", sun: "Cahaya terang hingga matahari penuh", water: "2 hari sekali", soil: "Tanah gembur berpasir organik", benefits: ["Penyejuk dan peneduh taman/ruangan", "Membantu menjaga kesegaran udara", "Tampilan tropis yang rapi"] },
-      { common: "Beringin", latin: "Ficus benjamina", family: "Moraceae", sun: "Cahaya terang hingga matahari penuh", water: "2-3 hari sekali", soil: "Tanah gembur subur drainase baik", benefits: ["Pohon peneduh dan bahan bonsai populer", "Kanopi rimbun menyerap debu", "Akar kuat di tanah"] },
-      { common: "Ketapang Biola", latin: "Ficus lyrata", family: "Moraceae", sun: "Cahaya terang tidak langsung", water: "5-7 hari sekali saat media atas kering", soil: "Tanah gembur + perlite + kulit pinus", benefits: ["Daun lebar menyerupai biola yang ikonik", "Memperindah interior ruangan", "Cocok diletakkan dekat jendela terang"] },
-      { common: "Daun Sirih Hijau", latin: "Piper betle", family: "Piperaceae", sun: "Teduh terang hingga matahari pagi", water: "2 hari sekali menjaga kelembapan", soil: "Tanah humus gembur dengan rambatan", benefits: ["Tanaman herbal tradisional", "Daun rambat hijau rimbun", "Mudah dirawat di pot maupun pagar"] }
+      {
+        common: "Jagung", latin: "Zea mays", family: "Poaceae",
+        sun: "Matahari penuh (6-8 jam/hari)", water: "2-3 hari sekali, jaga kelembapan saat berbunga", soil: "Tanah gembur subur berdrainase baik",
+        benefits: [
+          "Sumber karbohidrat & serat pangan yang membantu menjaga energi harian dan pencernaan",
+          "Mengandung antioksidan lutein dan zeaxanthin untuk mendukung kesehatan mata",
+          "Biji dan tepung jagung dapat diolah menjadi beragam pangan bebas gluten",
+          "Bagian batang, tongkol, dan daunnya bermanfaat sebagai pakan ternak serta kompos"
+        ],
+        funfacts: [
+          "Setiap helai 'rambut jagung' (sutra jagung) terhubung langsung ke satu bakal biji—jadi jumlah rambut jagung kira-kira sama dengan jumlah bulir di tongkolnya.",
+          "Jagung termasuk tanaman domestikasi kuno yang tidak tumbuh liar lagi di alam tanpa bantuan manusia."
+        ]
+      },
+      {
+        common: "Padi", latin: "Oryza sativa", family: "Poaceae",
+        sun: "Matahari penuh sepanjang hari", water: "Tergenang terkendali pada fase vegetatif", soil: "Tanah lempung berliat penahan air",
+        benefits: [
+          "Bahan pangan pokok utama penghasil beras dan sumber energi harian",
+          "Sekam padi dapat diolah menjadi arang sekam atau media tanam berpori yang ringan",
+          "Jerami padi berguna sebagai mulsa organik, pakan ternak, atau bahan kompos",
+          "Dedak dan bekatul padi kaya vitamin B, serat, serta minyak nabati"
+        ],
+        funfacts: [
+          "Batang padi memiliki rongga udara khusus (aerenkim) yang menyalurkan oksigen dari daun ke akar meski terendam air.",
+          "Ada ribuan varietas padi di dunia dengan warna gabah atau beras yang beragam, mulai putih, merah, hitam, hingga ungu."
+        ]
+      },
+      {
+        common: "Monstera Deliciosa", latin: "Monstera deliciosa", family: "Araceae",
+        sun: "Cahaya terang tidak langsung", water: "1-2 kali seminggu saat permukaan media mengering", soil: "Campuran sekam bakar, cocopeat, perlite & kompos",
+        benefits: [
+          "Tanaman hias indoor estetis dengan daun berbelah unik (fenestrasi) untuk dekorasi ruangan",
+          "Membantu menambah kesegaran visual dan kenyamanan ruang kerja atau kamar",
+          "Akar udaranya membantu menopang pertumbuhan merambat pada tiang lumut",
+          "Buahnya yang matang sempurna di habitat aslinya dikenal memiliki aroma manis tropis"
+        ],
+        funfacts: [
+          "Lubang dan belahan pada daun Monstera disebut fenestrasi—di alam, celah ini membantu cahaya menembus ke daun bagian bawah dan mengurangi robek akibat angin atau hujan deras.",
+          "Nama 'deliciosa' berasal dari rasa buahnya yang matang, meski buah yang belum matang penuh dapat menimbulkan rasa gatal karena kristal kalsium oksalat."
+        ]
+      },
+      {
+        common: "Lidah Mertua", latin: "Dracaena trifasciata", family: "Asparagaceae",
+        sun: "Cahaya redup hingga terang tidak langsung", water: "10-14 hari sekali (tahan kering)", soil: "Media porous (tanah + sekam + pasir malang)",
+        benefits: [
+          "Tanaman hias indoor dan outdoor yang sangat tangguh serta minim perawatan",
+          "Membantu menyaring beberapa polutan udara dalam ruangan seperti formaldehida dan benzena",
+          "Cocok untuk sudut ruangan minim cahaya atau meja yang sering lupa disiram",
+          "Serat daunnya secara tradisional pernah dimanfaatkan sebagai bahan anyaman/tali"
+        ],
+        funfacts: [
+          "Lidah mertua menggunakan jalur fotosintesis CAM (Crassulacean Acid Metabolism), sehingga membuka stomata pada malam hari untuk menghemat air.",
+          "Tanaman ini sering dijuluki 'snake plant' karena corak daunnya menyerupai sisik ular."
+        ]
+      },
+      {
+        common: "Lidah Buaya", latin: "Aloe vera", family: "Asphodelaceae",
+        sun: "Cahaya terang hingga matahari pagi langsung", water: "7-10 hari sekali saat media kering", soil: "Pasir malang, sekam bakar & sedikit kompos",
+        benefits: [
+          "Gel bening di dalam daging daunnya membantu menenangkan kulit terbakar sinar matahari atau iritasi ringan",
+          "Digunakan luas sebagai bahan pelembap alami pada produk perawatan kulit dan rambut",
+          "Daging gel yang telah diolah bersih juga dimanfaatkan sebagai campuran minuman herbal/penyegar",
+          "Cocok sebagai tanaman pot di halaman atau balkon yang terkena sinar pagi"
+        ],
+        funfacts: [
+          "Sekitar 98–99% bagian gel lidah buaya adalah air, sementara sisanya mengandung polisakarida, vitamin, dan senyawa bioaktif.",
+          "Getah kuning tepat di bawah kulit daun (lateks aloin) terasa sangat pahit dan berbeda dari gel bening di bagian tengah."
+        ]
+      },
+      {
+        common: "Sirih Gading", latin: "Epipremnum aureum", family: "Araceae",
+        sun: "Cahaya redup hingga terang tidak langsung", water: "2 kali seminggu atau saat media agak kering", soil: "Tanah gembur + sekam bakar (atau media air)",
+        benefits: [
+          "Tanaman rambat dan gantung dekoratif yang cepat tumbuh untuk mempercantik dinding atau rak",
+          "Dapat tumbuh baik di media tanah maupun media air (vase/botol) dengan perawatan praktis",
+          "Membantu menciptakan suasana ruangan yang lebih asri dan hidup",
+          "Sangat mudah diperbanyak melalui stek batang berbuku"
+        ],
+        funfacts: [
+          "Sirih gading jarang berbunga secara alami dalam budidaya rumahan, sehingga hampir selalu diperbanyak lewat stek batang.",
+          "Corak belang kuning-hijau pada daunnya ('aureum' berarti keemasan) akan makin terlihat cerah bila mendapat cahaya terang tidak langsung."
+        ]
+      },
+      {
+        common: "Aglonema", latin: "Aglaonema commutatum", family: "Araceae",
+        sun: "Teduh terang (hindari matahari siang langsung)", water: "2-3 kali seminggu menjaga media lembap", soil: "Sekam fermentasi, cocopeat & humus",
+        benefits: [
+          "Tanaman hias daun populer dengan kombinasi warna merah, pink, perak, dan hijau yang menarik",
+          "Cocok menghiasi teras teduh, ruang tamu, dan sudut ruangan dengan cahaya menyebar",
+          "Membantu meningkatkan estetika interior tanpa membutuhkan pemangkasan rumit",
+          "Dapat diperbanyak melalui pemisahan anakan atau stek pucuk"
+        ],
+        funfacts: [
+          "Aglonema sering dijuluki 'Sri Rezeki' di Indonesia karena warna daunnya yang cerah dan banyak digemari sebagai tanaman hias.",
+          "Seperti keluarga Araceae lainnya, getahnya mengandung kristal kalsium oksalat sehingga sebaiknya cuci tangan setelah memangkasnya."
+        ]
+      },
+      {
+        common: "Kuping Gajah", latin: "Anthurium crystallinum", family: "Araceae",
+        sun: "Cahaya teduh terang & kelembapan tinggi", water: "2-3 kali seminggu tanpa menggenang", soil: "Pakis cacah, sekam bakar & humus daun",
+        benefits: [
+          "Menghadirkan tampilan eksotis berkat daun berbentuk hati bertekstur beludru dengan urat kontras",
+          "Cocok sebagai tanaman focal point di teras sejuk atau ruangan dengan pencahayaan terang tersaring",
+          "Membantu menjaga kesejukan mikro di area sekitar tanaman",
+          "Bernilai koleksi tinggi di kalangan pencinta tanaman hias daun"
+        ],
+        funfacts: [
+          "Nama 'crystallinum' mengacu pada urat daunnya yang tampak berkilau seperti kristal saat terkena cahaya.",
+          "Daun mudanya sering muncul dengan warna kemerahan atau keunguan sebelum perlahan berubah menjadi hijau pekat."
+        ]
+      },
+      {
+        common: "Calathea", latin: "Goeppertia makoyana", family: "Marantaceae",
+        sun: "Teduh terang tanpa matahari langsung", water: "2-3 kali seminggu dengan air bersih", soil: "Cocopeat, sekam bakar & kompos daun",
+        benefits: [
+          "Memiliki pola garis dan motif daun simetris yang artistik untuk memperindah interior rumah",
+          "Umumnya ramah bagi hewan peliharaan (non-toksik untuk kucing dan anjing)",
+          "Membantu menambah nuansa tropis yang menenangkan di dalam ruangan",
+          "Cocok diletakkan di area dengan kelembapan udara yang cukup terjaga"
+        ],
+        funfacts: [
+          "Calathea dikenal sebagai 'prayer plant' karena daunnya perlahan terangkat ke atas pada malam hari seperti sedang berdoa, lalu turun kembali saat pagi.",
+          "Ujung daunnya sensitif terhadap kadar garam/klorin berlebih pada air keran, sehingga air yang didiamkan sering lebih disukai."
+        ]
+      },
+      {
+        common: "Keladi Hias", latin: "Caladium bicolor", family: "Araceae",
+        sun: "Cahaya pagi lembut atau teduh terang", water: "Siram rutin menjaga tanah lembap", soil: "Tanah humus gembur kaya bahan organik",
+        benefits: [
+          "Memberi aksen warna cerah (merah, putih, merah muda, hijau) pada taman maupun pot teras",
+          "Tumbuh dari umbi sehingga mudah disimpan atau ditumbuhkan kembali saat berganti musim",
+          "Cocok untuk memperkaya komposisi warna di taman tropis dan rak tanaman",
+          "Mudah dikombinasikan dengan tanaman berdaun hijau polos"
+        ],
+        funfacts: [
+          "Di negara berbahasa Inggris, keladi hias sering disebut 'elephant ear' atau 'angel wings' karena bentuk daunnya yang menyerupai sayap atau telinga.",
+          "Keladi memiliki sifat hidrofobik pada permukaan daunnya—butiran air sering menggulung seperti mutiara dan tidak langsung membasahi permukaan."
+        ]
+      },
+      {
+        common: "Mangga", latin: "Mangifera indica", family: "Anacardiaceae",
+        sun: "Matahari penuh minimal 6 jam/hari", water: "2-3 hari sekali pada tanaman muda", soil: "Tanah lempung berpasir dalam & gembur",
+        benefits: [
+          "Menghasilkan buah manis-segar yang kaya vitamin C, vitamin A (beta-karoten), dan serat pangan",
+          "Berfungsi sebagai pohon peneduh yang membuat halaman atau kebun terasa lebih sejuk",
+          "Daging buahnya dapat dikonsumsi segar, dijus, atau diolah menjadi manisan dan selai",
+          "Tersedia pula varietas genjah yang dapat ditanam di pot besar (tabulampot)"
+        ],
+        funfacts: [
+          "Mangga termasuk keluarga yang sama dengan kacang mete dan pistachio (Anacardiaceae).",
+          "Tunas daun mangga muda sering berwarna merah muda atau kecokelatan karena pigmen antosianin pelindung sebelum berubah hijau."
+        ]
+      },
+      {
+        common: "Pisang", latin: "Musa paradisiaca", family: "Musaceae",
+        sun: "Matahari penuh & terlindung angin kencang", water: "Setiap 1-2 hari saat kemarau", soil: "Tanah subur kaya kalium dan bahan organik",
+        benefits: [
+          "Buahnya merupakan sumber energi praktis yang kaya kalium, vitamin B6, dan serat",
+          "Daun pisang lebar dan lentur banyak digunakan sebagai pembungkus makanan tradisional",
+          "Jantung pisang dapat diolah menjadi masakan sayur bergizi",
+          "Batang dan bonggolnya dapat dimanfaatkan menjadi pakan ternak atau bahan kompos"
+        ],
+        funfacts: [
+          "Secara botani, 'batang' pisang yang tampak kokoh sebenarnya adalah batang semu yang tersusun dari pelepah daun yang saling membungkus.",
+          "Tanaman pisang juga tergolong herba raksasa, bukan pohon berkayu sejati."
+        ]
+      },
+      {
+        common: "Pepaya", latin: "Carica papaya", family: "Caricaceae",
+        sun: "Matahari penuh sepanjang hari", water: "2 hari sekali, hindari genangan di pangkal batang", soil: "Tanah gembur berdrainase sangat baik",
+        benefits: [
+          "Buahnya kaya vitamin C, vitamin A, serat, serta enzim alami papain yang membantu pencernaan",
+          "Daun dan bunga pepaya sering diolah sebagai sayuran dan lalapan",
+          "Pertumbuhannya relatif cepat sehingga bisa mulai berbuah dalam hitungan bulan",
+          "Enzim papain pada getah/buahnya juga dikenal dalam pengolahan bahan pangan"
+        ],
+        funfacts: [
+          "Pepaya memiliki beberapa tipe bunga (jantan, betina, dan hermaprodit/banci), sehingga bentuk buahnya bisa bulat maupun memanjang.",
+          "Biji pepaya di bagian tengah buahnya memiliki lapisan lendir tipis dan rasa pedas-pahit khas."
+        ]
+      },
+      {
+        common: "Jambu Biji", latin: "Psidium guajava", family: "Myrtaceae",
+        sun: "Matahari penuh (6-8 jam/hari)", water: "2-3 hari sekali", soil: "Tanah gembur netral kaya kompos",
+        benefits: [
+          "Buahnya dikenal kaya vitamin C, serat, dan antioksidan seperti likopen (terutama varietas berdaging merah)",
+          "Daun jambu biji banyak dimanfaatkan dalam ramuan herbal tradisional",
+          "Cocok ditanam di pekarangan maupun pot besar dengan pemangkasan rutin",
+          "Buahnya dapat dimakan langsung atau diolah menjadi jus dan rujak"
+        ],
+        funfacts: [
+          "Jambu biji sering mengandung vitamin C lebih tinggi per 100 gram dibanding jeruk pada umumnya.",
+          "Kulit batangnya yang halus dan mudah mengelupas memberi ciri khas tersendiri pada pohon jambu biji."
+        ]
+      },
+      {
+        common: "Jeruk Nipis", latin: "Citrus × aurantiifolia", family: "Rutaceae",
+        sun: "Matahari penuh minimal 6 jam/hari", water: "2 hari sekali saat tidak hujan", soil: "Tanah gembur berpasir dengan drainase lancar",
+        benefits: [
+          "Buahnya kaya vitamin C dan asam sitrat yang menyegarkan untuk minuman maupun bumbu masakan",
+          "Membantu mengurangi bau amis pada ikan, daging, atau seafood saat dimasak",
+          "Kulit dan daunnya mengandung minyak atsiri beraroma sitrus yang segar",
+          "Dapat dibudidayakan di halaman rumah atau pot berukuran cukup"
+        ],
+        funfacts: [
+          "Jeruk nipis merupakan hasil persilangan alami dalam marga Citrus dan sering panen sepanjang tahun di iklim tropis.",
+          "Air perasan jeruk nipis dapat memperlambat pencokelatan pada potongan buah tertentu karena sifat asam dan antioksidannya."
+        ]
+      },
+      {
+        common: "Cabai Rawit", latin: "Capsicum frutescens", family: "Solanaceae",
+        sun: "Matahari penuh (6-8 jam/hari)", water: "1-2 hari sekali di pagi/sore hari", soil: "Tanah gembur + kompos + sekam bakar",
+        benefits: [
+          "Bumbu dapur andalan yang memberi rasa pedas dan aroma khas pada berbagai masakan",
+          "Mengandung vitamin C dan senyawa kapsaisin",
+          "Sangat cocok ditanam di polybag atau pot di area rumah untuk panen harian",
+          "Dapat diolah menjadi sambal, saus, atau cabai bubuk"
+        ],
+        funfacts: [
+          "Rasa pedas cabai berasal dari senyawa kapsaisin—senyawa ini tidak larut air dengan baik, sehingga susu atau yogurt sering lebih meredakan pedas dibanding air putih.",
+          "Burung tidak memiliki reseptor rasa pedas yang sama seperti mamalia, sehingga burung dapat memakan cabai dan menyebarkan bijinya."
+        ]
+      },
+      {
+        common: "Tomat", latin: "Solanum lycopersicum", family: "Solanaceae",
+        sun: "Matahari penuh (6-8 jam/hari)", water: "Setiap pagi/sore di area perakaran", soil: "Tanah subur gembur kaya kalsium & kompos",
+        benefits: [
+          "Sumber likopen, vitamin C, kalium, dan antioksidan yang baik untuk pola makan sehat",
+          "Serbaguna untuk dikonsumsi segar, dibuat jus, tumisan, maupun saus masakan",
+          "Dapat dibudidayakan di kebun atau pot dengan ajir/penyangga batang",
+          "Membantu menyeimbangkan rasa asam-segar pada hidangan"
+        ],
+        funfacts: [
+          "Secara botani, tomat adalah buah (beri) karena berkembang dari bakal buah dan mengandung biji, meski dalam kuliner sering diperlakukan sebagai sayuran.",
+          "Likopen pada tomat cenderung lebih mudah diserap tubuh ketika tomat dimasak sebentar dengan sedikit minyak sehat."
+        ]
+      },
+      {
+        common: "Terung Ungu", latin: "Solanum melongena", family: "Solanaceae",
+        sun: "Matahari penuh", water: "1-2 hari sekali menjaga kelembapan tanah", soil: "Tanah lempung gembur kaya bahan organik",
+        benefits: [
+          "Sayuran rendah kalori yang kaya serat pangan dan senyawa antosianin pada kulit ungunya",
+          "Mudah diolah menjadi balado, panggang, kukus, tumis, atau lalapan",
+          "Cocok ditanam di bedengan maupun pot besar di pekarangan",
+          "Membantu menambah variasi serat pada menu harian"
+        ],
+        funfacts: [
+          "Terung masih satu keluarga botani (Solanaceae) dengan tomat, kentang, dan cabai.",
+          "Warna ungu tua pada kulitnya berkaitan dengan pigmen antosianin yang juga memberi warna pada terung dan anggur."
+        ]
+      },
+      {
+        common: "Kangkung", latin: "Ipomoea aquatica", family: "Convolvulaceae",
+        sun: "Matahari penuh hingga teduh ringan", water: "Setiap hari menjaga media lembap", soil: "Tanah subur kaya nitrogen atau hidroponik",
+        benefits: [
+          "Sayuran daun hijau yang kaya serat, vitamin A, zat besi, dan mineral",
+          "Siklus panen sangat cepat (sekitar 3–4 minggu setelah tanam)",
+          "Sangat adaptif ditanam di tanah, polybag, maupun sistem hidroponik sederhana",
+          "Cepat matang saat ditumis atau direbus untuk menu sehari-hari"
+        ],
+        funfacts: [
+          "Kangkung memiliki dua tipe budidaya utama: kangkung darat (batang lebih kecil dan beruas rapat) serta kangkung air (batang lebih besar dan berongga).",
+          "Batangnya yang berongga membantu mengapung dan menyalurkan udara saat tumbuh di perairan dangkal."
+        ]
+      },
+      {
+        common: "Bayam Hijau", latin: "Amaranthus tricolor", family: "Amaranthaceae",
+        sun: "Matahari penuh (4-6 jam/hari)", water: "1-2 kali sehari dalam jumlah sedang", soil: "Tanah gembur kaya kompos matang",
+        benefits: [
+          "Sayuran hijau bergizi yang mengandung zat besi, kalsium, magnesium, vitamin K, dan serat",
+          "Waktu panen relatif singkat sehingga cocok untuk kebun sayur rumah tangga",
+          "Mudah diolah menjadi sayur bening, tumisan, atau keripik bayam",
+          "Tumbuh baik di bedengan maupun wadah tanam"
+        ],
+        funfacts: [
+          "Bayam (Amaranthus) berbeda keluarga dengan bayam spinacia di Eropa, meski keduanya sama-sama sayuran daun bergizi.",
+          "Pencabutan atau pemangkasan yang tepat saat panen membantu merangsang tunas baru bila dipanen potong."
+        ]
+      },
+      {
+        common: "Selada", latin: "Lactuca sativa", family: "Asteraceae",
+        sun: "Matahari pagi (4-5 jam) atau naungan paranet", water: "Setiap hari agar daun tetap renyah", soil: "Media ringan gembur atau hidroponik",
+        benefits: [
+          "Sayuran segar rendah kalori dengan kandungan air dan serat yang menyegarkan",
+          "Menyediakan vitamin K, folat, dan senyawa antioksidan",
+          "Sangat populer untuk hidroponik rumahan, salad, burger, dan lalapan",
+          "Cepat dipanen pada umur sekitar 30–45 hari"
+        ],
+        funfacts: [
+          "Selada termasuk keluarga Asteraceae (satu famili dengan bunga matahari dan seruni).",
+          "Suhu yang terlalu panas terik dapat memicu selada cepat berbunga/memanjang (bolting) dan rasanya menjadi lebih pahit."
+        ]
+      },
+      {
+        common: "Kunyit", latin: "Curcuma longa", family: "Zingiberaceae",
+        sun: "Matahari penuh hingga teduh sebagian", water: "2-3 hari sekali saat tanah mengering", soil: "Tanah gembur berpasir untuk rimpang",
+        benefits: [
+          "Rimpangnya mengandung kurkumin dan minyak atsiri yang dikenal dalam jamu dan herbal tradisional",
+          "Digunakan sebagai bumbu masakan sekaligus pewarna kuning alami makanan",
+          "Dapat diolah menjadi minuman herbal seperti kunyit asam atau jamu tradisional",
+          "Rimpang dapat ditanam kembali sebagai bibit di pot atau kebun"
+        ],
+        funfacts: [
+          "Warna kuning cerah kunyit berasal dari kurkuminoid, yang juga sensitif terhadap perubahan pH lingkungan.",
+          "Kunyit dan jahe sama-sama termasuk keluarga temu-temuan (Zingiberaceae)."
+        ]
+      },
+      {
+        common: "Jahe", latin: "Zingiber officinale", family: "Zingiberaceae",
+        sun: "Teduh sebagian hingga matahari pagi", water: "2-3 hari sekali tanpa menggenang", soil: "Tanah gembur kaya humus dan sekam",
+        benefits: [
+          "Rimpangnya mengandung gingerol yang memberi sensasi hangat dan sering dijadikan wedang herbal",
+          "Bumbu penting dalam berbagai masakan Nusantara dan Asia",
+          "Dapat diolah menjadi minuman jahe hangat, permen, atau ekstrak herbal",
+          "Cocok ditanam dalam karung, polybag, atau bedengan gembur"
+        ],
+        funfacts: [
+          "Rasa hangat dan aroma khas jahe sangat dipengaruhi oleh umur panen—jahe muda lebih lembut dan kurang berserat dibanding jahe tua.",
+          "Bagian yang kita sebut 'akar jahe' sebenarnya adalah rimpang (batang yang tumbuh di bawah tanah)."
+        ]
+      },
+      {
+        common: "Serai Dapur", latin: "Cymbopogon citratus", family: "Poaceae",
+        sun: "Matahari penuh", water: "2 hari sekali", soil: "Tanah gembur berdrainase baik",
+        benefits: [
+          "Memberi aroma citrus segar yang harum pada masakan berkuah, tumisan, dan teh herbal",
+          "Mengandung minyak atsiri seperti sitral yang beraroma khas dan membantu menyamarkan bau kurang sedap",
+          "Tumbuh berumpun dan cukup mudah dirawat di halaman maupun pot",
+          "Bagian batang pangkalnya sering dimemarkan sebelum dimasak agar aromanya keluar"
+        ],
+        funfacts: [
+          "Serai termasuk keluarga rumput-rumputan (Poaceae), sama seperti padi, jagung, dan bambu.",
+          "Aroma lemon/jeruk pada serai berasal dari senyawa sitral yang juga banyak ditemukan pada kulit jeruk."
+        ]
+      },
+      {
+        common: "Daun Pandan", latin: "Pandanus amaryllifolius", family: "Pandanaceae",
+        sun: "Teduh terang hingga matahari pagi", water: "2 hari sekali menjaga kelembapan", soil: "Tanah subur lembap kaya kompos",
+        benefits: [
+          "Memberi aroma harum alami dan warna hijau pada kue, nasi, kolak, serta minuman",
+          "Dapat disimpulkan atau diiris halus untuk melepaskan aroma wangi saat dimasak",
+          "Tumbuh rimbun dan cocok ditanam di sudut pekarangan atau pot",
+          "Daunnya kadang juga dimanfaatkan dalam kerajinan atau pewangi alami ruang/lemari"
+        ],
+        funfacts: [
+          "Senyawa aroma khas pandan wangi memiliki kemiripan komponen aroma dengan beras aromatik seperti pandan wangi atau basmati.",
+          "Tanaman pandan wangi di pekarangan umumnya jarang berbunga dan diperbanyak lewat tunas anakan."
+        ]
+      },
+      {
+        common: "Kemangi", latin: "Ocimum × africanum", family: "Lamiaceae",
+        sun: "Matahari penuh (5-6 jam/hari)", water: "Setiap hari di pagi hari", soil: "Tanah gembur subur berdrainase lancar",
+        benefits: [
+          "Lalapan segar beraroma harum yang melengkapi pepes, pecel lele, sambal, dan sup",
+          "Mengandung senyawa aromatik dan antioksidan alami",
+          "Bunganya menarik serangga penyerbuk di sekitar kebun",
+          "Mudah ditanam di pot kecil di halaman atau balkon"
+        ],
+        funfacts: [
+          "Kemangi masih satu keluarga Lamiaceae dengan mint, basil, dan lavender.",
+          "Memangkas ujung pucuk bunga secara rutin sering membantu tanaman kemangi tetap rimbun dan tidak cepat menua."
+        ]
+      },
+      {
+        common: "Mint", latin: "Mentha × piperita", family: "Lamiaceae",
+        sun: "Cahaya terang hingga teduh parsial", water: "Setiap hari menjaga tanah lembap", soil: "Tanah lembap kaya bahan organik",
+        benefits: [
+          "Daunnya memberi sensasi dingin dan segar untuk teh herbal, infused water, dessert, atau saus",
+          "Mengandung mentol yang memberikan aroma menyegarkan khas",
+          "Cepat tumbuh dan mudah dirawat dalam pot tersendiri",
+          "Dapat dipanen daunnya secara bertahap sesuai kebutuhan"
+        ],
+        funfacts: [
+          "Sensasi 'dingin' pada mentol sebenarnya adalah ilusi sensorik karena mengaktifkan reseptor dingin (TRPM8) di saraf, bukan menurunkan suhu secara fisik.",
+          "Mint tumbuh menyebar lewat stolon/geragih, sehingga sering disarankan ditanam di pot terpisah agar tidak 'menguasai' seluruh pot lain."
+        ]
+      },
+      {
+        common: "Mawar", latin: "Rosa chinensis", family: "Rosaceae",
+        sun: "Matahari penuh minimal 6 jam/hari", water: "Setiap pagi di pangkal batang", soil: "Tanah subur gembur + kompos + sekam",
+        benefits: [
+          "Tanaman hias berbunga indah yang mempercantik taman, pot, dan rangkaian bunga",
+          "Kelopak mawarnya dapat diolah menjadi air mawar, teh bunga, atau bahan aromaterapi",
+          "Memiliki beragam warna dan tingkat keharuman",
+          "Dapat dirangsang pembungaannya dengan pemangkasan cabang yang sudah layu"
+        ],
+        funfacts: [
+          "Mawar satu keluarga dengan apel, stroberi, dan pir dalam famili Rosaceae.",
+          "Setelah bunga mawar gugur, bagian dasarnya dapat membentuk 'rose hip' (buah semu mawar) yang kaya vitamin C."
+        ]
+      },
+      {
+        common: "Melati Putih", latin: "Jasminum sambac", family: "Oleaceae",
+        sun: "Matahari penuh hingga teduh ringan", water: "1-2 hari sekali", soil: "Tanah gembur netral kaya kompos",
+        benefits: [
+          "Bunga kecil berwarna putih dengan aroma harum khas yang menenangkan",
+          "Sering digunakan untuk mengharumkan teh, rangkaian bunga, dan acara adat/budaya",
+          "Dapat tumbuh di pot maupun sebagai tanaman pagar rendah",
+          "Mampu berbunga sepanjang tahun bila mendapat cahaya dan nutrisi cukup"
+        ],
+        funfacts: [
+          "Melati putih (Jasminum sambac) dikenal sebagai salah satu Puspa Bangsa Indonesia.",
+          "Banyak bunga melati mekar dan mengeluarkan aroma paling kuat pada sore hingga malam hari."
+        ]
+      },
+      {
+        common: "Anggrek Bulan", latin: "Phalaenopsis amabilis", family: "Orchidaceae",
+        sun: "Cahaya terang tersaring (bukan matahari langsung)", water: "2 kali seminggu saat akar keperakan", soil: "Arang kayu, kulit pinus & moss",
+        benefits: [
+          "Menghadirkan tampilan bunga anggun dan tahan lama untuk dekorasi meja atau ruang tamu",
+          "Cocok sebagai tanaman hias indoor dengan pencahayaan terang tanpa terik matahari langsung",
+          "Tangkai bunganya sering dapat bertahan mekar selama berminggu-minggu",
+          "Memiliki akar udara yang unik sehingga memerlukan media tanam yang sangat porous"
+        ],
+        funfacts: [
+          "Akar anggrek bulan memiliki lapisan pelindung bernama velamen yang berubah warna dari abu-abu keperakan menjadi hijau cerah saat basah terkena air.",
+          "Anggrek bulan termasuk salah satu Puspa Pesona Indonesia."
+        ]
+      },
+      {
+        common: "Kamboja Jepang", latin: "Adenium obesum", family: "Apocynaceae",
+        sun: "Matahari penuh sepanjang hari", water: "4-6 hari sekali saat media kering", soil: "Pasir malang, sekam bakar & kompos",
+        benefits: [
+          "Memiliki batang bawah (bonggol) yang menggelembung unik dan bunga cerah untuk bonsai atau pot hias",
+          "Tahan terhadap panas matahari dan kondisi agak kering dibanding banyak tanaman hias lain",
+          "Cocok diletakkan di area outdoor yang terkena sinar matahari penuh",
+          "Perawatannya relatif hemat air asalkan media tidak tergenang"
+        ],
+        funfacts: [
+          "Bonggolnya yang gemuk berfungsi menyimpan cadangan air untuk melewati masa kering.",
+          "Meski disebut 'Kamboja Jepang', tanaman ini sebenarnya berasal dari wilayah Afrika dan Timur Tengah."
+        ]
+      },
+      {
+        common: "Bougenville", latin: "Bougainvillea spectabilis", family: "Nyctaginaceae",
+        sun: "Matahari penuh minimal 6-8 jam/hari", water: "2-3 hari sekali", soil: "Tanah gembur berpasir drainase cepat",
+        benefits: [
+          "Menghasilkan warna-warni cerah yang rimbun untuk pagar hidup, pergola, pot, atau bonsai",
+          "Sangat menyukai sinar matahari penuh dan cukup tahan terhadap cuaca panas",
+          "Bisa dibentuk menjadi berbagai gaya tanaman hias sesuai pemangkasan",
+          "Memberikan tampilan meriah pada taman rumah"
+        ],
+        funfacts: [
+          "Bagian berwarna cerah (ungu, merah muda, oranye, putih) yang sering kita kira kelopak bunga bougenville sebenarnya adalah daun pelindung (braktea).",
+          "Bunga aslinya berukuran kecil berwarna putih kekuningan yang berada tepat di tengah braktea tersebut."
+        ]
+      },
+      {
+        common: "Bunga Sepatu", latin: "Hibiscus rosa-sinensis", family: "Malvaceae",
+        sun: "Matahari penuh", water: "1-2 hari sekali", soil: "Tanah subur gembur berdrainase baik",
+        benefits: [
+          "Bunga berukuran besar dan mencolok yang memperindah halaman maupun pagar tanaman",
+          "Kelopak atau daunnya kadang dimanfaatkan dalam pengobatan tradisional atau teh herbal",
+          "Mudah tumbuh di iklim tropis dan berbunga sepanjang tahun",
+          "Menarik kupu-kupu dan lebah di taman"
+        ],
+        funfacts: [
+          "Bunga sepatu satu keluarga dengan okra dan kapas (Malvaceae).",
+          "Putik dan benang sarinya menjulur panjang keluar membentuk kolom khas di bagian tengah bunga."
+        ]
+      },
+      {
+        common: "Lavender", latin: "Lavandula angustifolia", family: "Lamiaceae",
+        sun: "Matahari penuh (6+ jam/hari)", water: "3-4 hari sekali saat permukaan kering", soil: "Media berpasir dengan drainase cepat",
+        benefits: [
+          "Memberi aroma bunga yang khas dan menenangkan untuk ruangan atau pot halaman",
+          "Minyak esensialnya banyak digunakan pada produk relaksasi, sabun, dan aromaterapi",
+          "Aromanya sering dimanfaatkan sebagai pengusir serangga alami ringan",
+          "Cocok ditanam di pot dengan media yang tidak becek"
+        ],
+        funfacts: [
+          "Kata 'lavender' diyakini berkaitan dengan akar kata Latin 'lavare' yang berarti 'membasuh', karena sejak lama dipakai dalam air mandi dan pewangi.",
+          "Lavender lebih menyukai media yang cepat mengalirkan air daripada tanah yang terlalu lembap menggenang."
+        ]
+      },
+      {
+        common: "Kaktus Mini", latin: "Mammillaria elongata", family: "Cactaceae",
+        sun: "Cahaya terang hingga matahari pagi", water: "10-14 hari sekali sedikit saja", soil: "80% pasir malang/perlite + 20% kompos",
+        benefits: [
+          "Tanaman hias berukuran ringkas yang pas untuk meja belajar, rak, atau sudut jendela terang",
+          "Sangat hemat air dan cocok bagi pemula atau yang memiliki waktu perawatan terbatas",
+          "Bentuknya yang unik menambah variasi koleksi sukulen/kaktus",
+          "Tidak membutuhkan pot besar"
+        ],
+        funfacts: [
+          "Duri pada kaktus sebenarnya adalah modifikasi daun untuk mengurangi penguapan air dan melindungi batang dari hewan pemakan tumbuhan.",
+          "Batang kaktus yang hijau mengambil alih fungsi fotosintesis karena daunnya telah berubah menjadi duri."
+        ]
+      },
+      {
+        common: "Puring", latin: "Codiaeum variegatum", family: "Euphorbiaceae",
+        sun: "Matahari penuh agar warna tajam", water: "2 hari sekali", soil: "Tanah gembur kaya kompos drainase baik",
+        benefits: [
+          "Menghadirkan corak dan warna daun yang sangat beragam (kuning, oranye, merah, hijau) untuk taman",
+          "Tahan terhadap sinar matahari langsung dan cocok untuk pagar tanaman atau pot halaman",
+          "Bentuk daunnya bervariasi dari pita, oval, hingga berlekuk unik",
+          "Mudah diperbanyak melalui stek batang"
+        ],
+        funfacts: [
+          "Semakin cukup cahaya matahari yang diterima puring (sesuai varietasnya), warna daunnya umumnya tampil lebih cerah dan kontras.",
+          "Getah putihnya khas keluarga Euphorbiaceae dan sebaiknya tidak terkena mata atau luka terbuka."
+        ]
+      },
+      {
+        common: "Palem Kuning", latin: "Chrysalidocarpus lutescens", family: "Arecaceae",
+        sun: "Cahaya terang hingga matahari penuh", water: "2 hari sekali", soil: "Tanah gembur berpasir organik",
+        benefits: [
+          "Memberi kesan tropis yang rapi dan sejuk di halaman rumah, teras, maupun lobi",
+          "Tumbuh berumpun dengan batang kekuningan yang khas",
+          "Membantu menciptakan suasana teduh dan asri di sekitar rumah",
+          "Cocok ditanam di pot besar maupun langsung di tanah"
+        ],
+        funfacts: [
+          "Palem kuning juga dikenal sebagai areca palm dan sering tumbuh membentuk rumpun padat dari pangkalnya.",
+          "Peletakan di area dengan cahaya terang membantu warna kuning keemasan pada batangnya lebih terlihat."
+        ]
+      },
+      {
+        common: "Beringin", latin: "Ficus benjamina", family: "Moraceae",
+        sun: "Cahaya terang hingga matahari penuh", water: "2-3 hari sekali", soil: "Tanah gembur subur drainase baik",
+        benefits: [
+          "Pohon peneduh bertajuk rimbun yang memberikan keteduhan luas dan menyerap debu/polutan",
+          "Sangat populer sebagai bahan bonsai karena percabangan dan perakarannya mudah dibentuk",
+          "Menjadi tempat berteduh atau bersarang alami bagi berbagai burung di alam",
+          "Memiliki ketahanan yang kuat di berbagai kondisi lingkungan"
+        ],
+        funfacts: [
+          "Beringin termasuk marga Ficus (satu keluarga dengan buah tin/ara dan ketapang biola).",
+          "Akar gantung beringin dapat tumbuh turun ke tanah dan menebal menyerupai batang penyangga tambahan."
+        ]
+      },
+      {
+        common: "Ketapang Biola", latin: "Ficus lyrata", family: "Moraceae",
+        sun: "Cahaya terang tidak langsung", water: "5-7 hari sekali saat media atas kering", soil: "Tanah gembur + perlite + kulit pinus",
+        benefits: [
+          "Memiliki daun berukuran besar berbentuk seperti biola/rebab yang memberi statement kuat pada dekorasi ruang",
+          "Sangat populer untuk mempercantik ruang tamu, sudut ruangan, atau studio",
+          "Memberikan nuansa hijau segar yang elegan di dalam ruangan",
+          "Dapat tumbuh tinggi secara bertahap bila perawatannya konsisten"
+        ],
+        funfacts: [
+          "Julukan 'fiddle-leaf fig' muncul karena bentuk daunnya yang melebar di bagian atas dan menyempit di bagian tengah menyerupai biola.",
+          "Daunnya yang lebar bekerja seperti panel surya mini, sehingga sering diputar potnya secara berkala agar tumbuhnya seimbang."
+        ]
+      },
+      {
+        common: "Daun Sirih Hijau", latin: "Piper betle", family: "Piperaceae",
+        sun: "Teduh terang hingga matahari pagi", water: "2 hari sekali menjaga kelembapan", soil: "Tanah humus gembur dengan rambatan",
+        benefits: [
+          "Daunnya memiliki aroma khas dan telah lama dimanfaatkan dalam tradisi serta ramuan herbal",
+          "Dapat ditanam merambat pada pagar, dinding, atau penyangga di halaman rumah",
+          "Daunnya berwarna hijau mengilap yang juga tampak rapi sebagai tanaman rambat",
+          "Cukup mudah dirawat dengan penyiraman teratur dan media yang tidak becek"
+        ],
+        funfacts: [
+          "Sirih hijau termasuk famili Piperaceae, satu keluarga dengan lada (Piper nigrum).",
+          "Daunnya memiliki pangkal berbentuk jantung dengan tulang daun melengkung khas yang mudah dikenali."
+        ]
+      }
     ];
 
     const VARIETY_MODIFIERS = [
@@ -691,7 +1211,11 @@
 
     async function callGemini35HealthCheck(base64Image, apiKey, candidateCommon, candidateLatin, angle) {
       const prompt = `Kandidat dataset 100.000 tanaman: "${candidateCommon}" (${candidateLatin}), sudut foto: "${angle}".
-Tugasmu HANYA memeriksa apakah ini tanaman/daun, mengonfirmasi nama umum Indonesia + nama ilmiah Latin + famili, dan menentukan STATUS KESEHATAN tanaman secara singkat (maksimal 2 kalimat Bahasa Indonesia, tanpa kata berulang).`;
+Tugasmu:
+1. Periksa apakah ini tanaman/daun/buah/bunga, lalu konfirmasi nama umum Indonesia + nama ilmiah Latin + famili secara akurat.
+2. Tentukan STATUS KESEHATAN tanaman secara singkat & akurat (maksimal 2 kalimat Bahasa Indonesia, tanpa kata berulang).
+3. Berikan 3-4 manfaat & kegunaan tanaman yang akurat dan spesifik sesuai jenis tanaman yang terdeteksi.
+4. Berikan 1-2 funfact botani yang menarik dan faktual tentang tanaman tersebut.`;
 
       const schema = {
         type: "OBJECT",
@@ -702,7 +1226,9 @@ Tugasmu HANYA memeriksa apakah ini tanaman/daun, mengonfirmasi nama umum Indones
           health_status: { type: "STRING" },
           disease_name: { type: "STRING" },
           visible_symptoms: { type: "STRING" },
-          treatment_steps: { type: "ARRAY", items: { type: "STRING" } }
+          treatment_steps: { type: "ARRAY", items: { type: "STRING" } },
+          benefits: { type: "ARRAY", items: { type: "STRING" } },
+          funfacts: { type: "ARRAY", items: { type: "STRING" } }
         },
         required: ["health_status"]
       };
@@ -710,7 +1236,7 @@ Tugasmu HANYA memeriksa apakah ini tanaman/daun, mengonfirmasi nama umum Indones
       const models = ["gemini-3.5-flash-lite"];
       for (const m of models) {
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 7500);
+        const timer = setTimeout(() => controller.abort(), 8000);
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
         try {
@@ -727,8 +1253,8 @@ Tugasmu HANYA memeriksa apakah ini tanaman/daun, mengonfirmasi nama umum Indones
                 ]
               }],
               generationConfig: {
-                temperature: 0.1,
-                maxOutputTokens: 420,
+                temperature: 0.15,
+                maxOutputTokens: 650,
                 responseMimeType: "application/json",
                 responseSchema: schema
               }
@@ -753,31 +1279,42 @@ Tugasmu HANYA memeriksa apakah ini tanaman/daun, mengonfirmasi nama umum Indones
       const scientificName = sanitizeText(geminiHealth?.confirmed_scientific_name, 80) || base.latin;
       const family = sanitizeText(geminiHealth?.confirmed_family, 60) || base.family;
 
+      const matchedBase = BASE_TAXA.find(
+        t => t.common.toLowerCase() === commonName.toLowerCase() || t.latin.toLowerCase() === scientificName.toLowerCase()
+      ) || base;
+
       const rawStatus = String(geminiHealth?.health_status || "").trim();
       const rawDisease = String(geminiHealth?.disease_name || "").trim();
       const rawSymptoms = String(geminiHealth?.visible_symptoms || "").trim();
       const rawSteps = Array.isArray(geminiHealth?.treatment_steps) ? geminiHealth.treatment_steps.join(" ") : "";
 
-      const fullText = [rawStatus, rawDisease, rawSymptoms, rawSteps, localHealth, localDisease, localSymptom].join(" ");
-      const problemText = [rawStatus, rawDisease, rawSymptoms, rawSteps].join(" ");
+      const hasGemini = Boolean(geminiHealth && (rawStatus || rawDisease || rawSymptoms || rawSteps));
+      const problemSource = hasGemini
+        ? [rawStatus, rawDisease, rawSymptoms, rawSteps].join(" ")
+        : [localHealth, localDisease, localSymptom].join(" ");
 
-      const hasInfection = /(infeksi|penyakit|hama|busuk|jamur|bercak|patogen|layu bakteri|layu fusarium|virus|kutu|ulat|karat|embun tepung|antraknosa|hawar|bakteri|fungisida)/i.test(problemText);
-      const hasUnhealthy = /(layu|menggantung|kering|kuning|klorosis|stres|defisiensi|kurang sehat|pucat|cokelat|kecokelatan|nekrosis|rusak|mati|lemas|gugur|keriting|melepuh|gosong)/i.test(problemText);
+      const explicitlyHealthy = /\b(sehat|tidak ada|tidak tampak gejala|segar|normal)\b/i.test(problemSource)
+        && !/\b(kurang sehat|tidak sehat|terinfeksi)\b/i.test(problemSource);
+
+      const hasInfection = /\b(infeksi|penyakit|hama|busuk|jamur|bercak|patogen|layu bakteri|layu fusarium|virus|kutu|ulat|karat|embun tepung|antraknosa|hawar|bakteri|fungisida)\b/i.test(problemSource);
+      const hasUnhealthy = /\b(layu|menggantung|kering|kuning|klorosis|stres|defisiensi|kurang sehat|pucat|cokelat|kecokelatan|nekrosis|rusak|mati|lemas|gugur|keriting|melepuh|gosong)\b/i.test(problemSource);
 
       let status = "Sehat";
-      if (hasInfection) {
+      if (hasInfection && !explicitlyHealthy) {
         status = "Terinfeksi";
-      } else if (hasUnhealthy) {
+      } else if (hasUnhealthy && !explicitlyHealthy) {
         status = "Kurang Sehat";
-      } else if (/infeksi|penyakit|hama|busuk|jamur|bercak|patogen|layu bakteri|layu fusarium/i.test(fullText)) {
+      } else if (/terinfeksi/i.test(rawStatus)) {
         status = "Terinfeksi";
-      } else if (/layu|menggantung|kering|kuning|klorosis|stres|defisiensi|kurang sehat|pucat|cokelat|kecokelatan|nekrosis|rusak|mati|lemas/i.test(fullText)) {
+      } else if (/kurang sehat/i.test(rawStatus)) {
         status = "Kurang Sehat";
       }
 
-      let diseaseName = sanitizeText(rawDisease, 100) || localDisease;
-      if (status !== "Sehat") {
-        diseaseName = diseaseName.replace(/sehat|normal|tidak tampak gejala/gi, "").replace(/\s{2,}/g, " ").trim();
+      let diseaseName = sanitizeText(rawDisease, 100) || (status === "Sehat" ? "Tidak tampak gejala penyakit" : localDisease);
+      if (status === "Sehat" && /^tidak ada$/i.test(diseaseName.trim())) {
+        diseaseName = "Tidak tampak gejala penyakit";
+      } else if (status !== "Sehat") {
+        diseaseName = diseaseName.replace(/\b(sehat|normal|tidak tampak gejala|tidak ada)\b/gi, "").replace(/\s{2,}/g, " ").trim();
         if (!diseaseName) {
           diseaseName = status === "Terinfeksi" ? "Infeksi / Penyakit Tanaman" : "Layu / Stres Tanaman";
         }
@@ -785,6 +1322,26 @@ Tugasmu HANYA memeriksa apakah ini tanaman/daun, mengonfirmasi nama umum Indones
 
       const symptoms = sanitizeText(rawSymptoms, 200) || localSymptom;
       const steps = sanitizeList(geminiHealth?.treatment_steps, 3, 120);
+
+      const geminiBenefits = sanitizeList(geminiHealth?.benefits, 5, 140);
+      const fallbackBenefits = matchedBase.benefits || [];
+      const mergedBenefits = [...geminiBenefits];
+      for (const fb of fallbackBenefits) {
+        if (!mergedBenefits.some(existing => existing.toLowerCase() === fb.toLowerCase())) {
+          mergedBenefits.push(fb);
+        }
+        if (mergedBenefits.length >= 4) break;
+      }
+
+      const geminiFunfacts = sanitizeList(geminiHealth?.funfacts, 3, 180);
+      const fallbackFunfacts = matchedBase.funfacts || [];
+      const mergedFunfacts = [...geminiFunfacts];
+      for (const ff of fallbackFunfacts) {
+        if (!mergedFunfacts.some(existing => existing.toLowerCase() === ff.toLowerCase())) {
+          mergedFunfacts.push(ff);
+        }
+        if (mergedFunfacts.length >= 2) break;
+      }
 
       return {
         is_plant: true,
@@ -802,11 +1359,12 @@ Tugasmu HANYA memeriksa apakah ini tanaman/daun, mengonfirmasi nama umum Indones
             ? "Pertahankan penyiraman sesuai jadwal dan pencahayaan yang cukup."
             : "Pisahkan bagian yang layu/bergejala, periksa kelembapan media, dan sesuaikan perawatan."
         ],
-        benefits: base.benefits,
+        benefits: mergedBenefits,
+        funfacts: mergedFunfacts,
         care_guide: {
-          sunlight: base.sun,
-          watering: base.water,
-          soil_media: base.soil
+          sunlight: matchedBase.sun,
+          watering: matchedBase.water,
+          soil_media: matchedBase.soil
         }
       };
     }
@@ -862,6 +1420,15 @@ Tugasmu HANYA memeriksa apakah ini tanaman/daun, mengonfirmasi nama umum Indones
         `)
         .join("");
 
+      const funfactsHtml = (result.funfacts || [])
+        .map(fact => `
+          <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white/80 border border-amber-200/80">
+            <span class="text-sm shrink-0 mt-0.5">✨</span>
+            <span class="text-xs sm:text-sm text-[#2c382e] leading-relaxed">${escapeHtml(fact)}</span>
+          </div>
+        `)
+        .join("");
+
       sheetContent.innerHTML = `
         <div class="bg-white rounded-2xl p-4 border border-[#dfeae3] shadow-sm space-y-2">
           <div class="flex flex-wrap items-center gap-1.5">
@@ -911,9 +1478,19 @@ Tugasmu HANYA memeriksa apakah ini tanaman/daun, mengonfirmasi nama umum Indones
         </div>
 
         <div class="bg-white rounded-2xl p-4 border border-[#dfeae3] shadow-sm space-y-2.5">
-          <h3 class="text-sm font-bold text-[#1c2822]">Manfaat & Kegunaan</h3>
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-[#1c2822]">Manfaat & Kegunaan</h3>
+            <span class="text-[11px] font-semibold text-[#5c7a68]">${(result.benefits || []).length} poin</span>
+          </div>
           <div class="space-y-2">${benefitsHtml}</div>
         </div>
+
+        ${funfactsHtml ? `
+          <div class="rounded-2xl p-4 bg-amber-50/70 border border-amber-200/80 shadow-sm space-y-2.5">
+            <h3 class="text-sm font-bold text-[#2b3626]">Fun Fact Botani</h3>
+            <div class="space-y-2">${funfactsHtml}</div>
+          </div>
+        ` : ""}
 
         <div class="bg-white rounded-2xl p-4 border border-[#dfeae3] shadow-sm space-y-3">
           <h3 class="text-sm font-bold text-[#1c2822]">Panduan Perawatan Singkat</h3>
@@ -1065,6 +1642,7 @@ Tugasmu HANYA memeriksa apakah ini tanaman/daun, mengonfirmasi nama umum Indones
         visible_symptoms: "Data taksonomi, manfaat, dan panduan budidaya dari dataset 100.000+ tanaman.",
         treatment_steps: ["Gunakan kamera atau galeri untuk memeriksa kondisi kesehatan tanaman Anda."],
         benefits: r.base.benefits,
+        funfacts: r.base.funfacts,
         care_guide: {
           sunlight: r.base.sun,
           watering: r.base.water,
@@ -1230,4 +1808,4 @@ Tugasmu HANYA memeriksa apakah ini tanaman/daun, mengonfirmasi nama umum Indones
     });
   </script>
 </body>
-</html>
+  </html>
