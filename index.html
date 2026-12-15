@@ -753,27 +753,37 @@ Tugasmu HANYA memeriksa apakah ini tanaman/daun, mengonfirmasi nama umum Indones
       const scientificName = sanitizeText(geminiHealth?.confirmed_scientific_name, 80) || base.latin;
       const family = sanitizeText(geminiHealth?.confirmed_family, 60) || base.family;
 
-      const combinedHealthText = [
-        geminiHealth?.health_status || "",
-        geminiHealth?.disease_name || "",
-        geminiHealth?.visible_symptoms || "",
-        Array.isArray(geminiHealth?.treatment_steps) ? geminiHealth.treatment_steps.join(" ") : "",
-        localHealth,
-        localDisease,
-        localSymptom
-      ].join(" ");
+      const rawStatus = String(geminiHealth?.health_status || "").trim();
+      const rawDisease = String(geminiHealth?.disease_name || "").trim();
+      const rawSymptoms = String(geminiHealth?.visible_symptoms || "").trim();
+      const rawSteps = Array.isArray(geminiHealth?.treatment_steps) ? geminiHealth.treatment_steps.join(" ") : "";
+
+      const fullText = [rawStatus, rawDisease, rawSymptoms, rawSteps, localHealth, localDisease, localSymptom].join(" ");
+      const problemText = [rawStatus, rawDisease, rawSymptoms, rawSteps].join(" ");
+
+      const hasInfection = /(infeksi|penyakit|hama|busuk|jamur|bercak|patogen|layu bakteri|layu fusarium|virus|kutu|ulat|karat|embun tepung|antraknosa|hawar|bakteri|fungisida)/i.test(problemText);
+      const hasUnhealthy = /(layu|menggantung|kering|kuning|klorosis|stres|defisiensi|kurang sehat|pucat|cokelat|kecokelatan|nekrosis|rusak|mati|lemas|gugur|keriting|melepuh|gosong)/i.test(problemText);
 
       let status = "Sehat";
-      if (/infeksi|penyakit|hama|busuk|jamur|bercak|patogen|layu bakteri|layu fusarium|virus|kutu|ulat/i.test(combinedHealthText)) {
+      if (hasInfection) {
         status = "Terinfeksi";
-      } else if (/layu|menggantung|kering|kuning|klorosis|stres|defisiensi|kurang sehat|pucat|cokelat|nekrosis|rusak|mati/i.test(combinedHealthText)) {
+      } else if (hasUnhealthy) {
         status = "Kurang Sehat";
-      } else if (/tidak tampak gejala|sehat|normal/i.test(combinedHealthText)) {
-        status = "Sehat";
+      } else if (/infeksi|penyakit|hama|busuk|jamur|bercak|patogen|layu bakteri|layu fusarium/i.test(fullText)) {
+        status = "Terinfeksi";
+      } else if (/layu|menggantung|kering|kuning|klorosis|stres|defisiensi|kurang sehat|pucat|cokelat|kecokelatan|nekrosis|rusak|mati|lemas/i.test(fullText)) {
+        status = "Kurang Sehat";
       }
 
-      const diseaseName = sanitizeText(geminiHealth?.disease_name, 100) || localDisease;
-      const symptoms = sanitizeText(geminiHealth?.visible_symptoms, 200) || localSymptom;
+      let diseaseName = sanitizeText(rawDisease, 100) || localDisease;
+      if (status !== "Sehat") {
+        diseaseName = diseaseName.replace(/sehat|normal|tidak tampak gejala/gi, "").replace(/\s{2,}/g, " ").trim();
+        if (!diseaseName) {
+          diseaseName = status === "Terinfeksi" ? "Infeksi / Penyakit Tanaman" : "Layu / Stres Tanaman";
+        }
+      }
+
+      const symptoms = sanitizeText(rawSymptoms, 200) || localSymptom;
       const steps = sanitizeList(geminiHealth?.treatment_steps, 3, 120);
 
       return {
@@ -785,12 +795,12 @@ Tugasmu HANYA memeriksa apakah ini tanaman/daun, mengonfirmasi nama umum Indones
         family: family,
         confidence_score: geminiHealth ? 94 : 88,
         health_status: status,
-        disease_name: status === "Sehat" ? diseaseName : diseaseName.replace(/sehat|normal/gi, "").trim() || (status === "Terinfeksi" ? "Infeksi / Penyakit Tanaman" : "Kondisi Layu / Stres Tanaman"),
+        disease_name: diseaseName,
         visible_symptoms: symptoms,
         treatment_steps: steps.length ? steps : [
           status === "Sehat"
             ? "Pertahankan penyiraman sesuai jadwal dan pencahayaan yang cukup."
-            : "Pisahkan bagian yang bergejala dan atur penyiraman serta sirkulasi udara."
+            : "Pisahkan bagian yang layu/bergejala, periksa kelembapan media, dan sesuaikan perawatan."
         ],
         benefits: base.benefits,
         care_guide: {
